@@ -1,4 +1,4 @@
-# Správa nemovitostí 1.0.0
+# Správa nemovitostí 1.0.1
 
 První funkční verze osobní PWA aplikace pro správu pronajímaných nemovitostí.
 
