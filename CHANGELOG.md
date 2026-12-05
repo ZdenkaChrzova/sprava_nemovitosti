@@ -1,8 +1,5 @@
 ## Historie verzí
 
-### 1.3.0
-- Jedna velká nadřazená dlaždice Přehled nemovitostí.
-- Čtyři vnitřní klikatelné souhrny ve stejné kontrastní barvě.
-- Názvy souhrnů jsou výraznější a zobrazené před počtem.
-- Dlaždice a seznamové položky lze uživatelsky seřadit.
-- Pořadí se ukládá do nastavení aplikace.
+### 1.3.2
+- Šest souhrnných poddlaždic je uspořádaných ve dvou řadách a třech sloupcích.
+- Rozměry a písmo jsou upravené pro mobilní zobrazení tří dlaždic vedle sebe.
