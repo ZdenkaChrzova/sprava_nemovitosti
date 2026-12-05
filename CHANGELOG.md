@@ -1,8 +1,7 @@
 ### Historie verzí
 
-#### 1.4.7
-- Rámeček pole Měsíc je vykreslen samostatným obalem, aby byl kompletní také na iPhonu.
-- Hodnota měsíce a roku je zobrazena tučně.
-- Oznámení Co je nového se považuje za přečtené až po stisknutí Rozumím.
-- Oznámení nelze před potvrzením zavřít klávesou Escape.
-- Doplněna informace Nainstalováno: verze 1.4.7.
+#### 1.4.8
+- Tlačítko Rozumím je opět aktivní a teprve po stisknutí označí verzi jako přečtenou.
+- Okno Co je nového zobrazuje pouze aktuální verzi a štítek Nainstalováno.
+- Historie aplikace se otevírá v samostatném dialogu s kartami jednotlivých verzí.
+- Historie je seřazena od nejnovější verze a při otevření je vždy nahoře.

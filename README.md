@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.4.7
+### Správa nemovitostí 1.4.8
 
-Opravený rámeček a tučná hodnota měsíce. Oznámení o aktualizaci čeká na potvrzení Rozumím.
+Opravené potvrzení aktualizace a přehledná historie verzí od nejnovější.
