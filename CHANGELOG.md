@@ -1,7 +1,6 @@
 ### Historie verzí
 
-#### 1.4.5
-- Zavření upomínky křížkem ani tlačítkem Zavřít již neotevře měsíční platbu.
-- Kliknutí uvnitř dialogu se nepřenáší na platební dlaždici pod dialogem.
-- Nativní problematické pole měsíce na iPhonu je nahrazeno standardním výběrem měsíce a roku.
-- Výběr Měsíc má stejnou výšku, šířku, rámeček a zaoblení jako ostatní pole.
+#### 1.4.6
+- Nativní ovladač měsíce je nahrazen vlastním tlačítkem se stabilním rámečkem.
+- Výběr měsíce a roku probíhá v samostatném dialogu.
+- Pole Měsíc má stejnou výšku, šířku, rámeček a zaoblení jako ostatní pole.

@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.4.5
+### Správa nemovitostí 1.4.6
 
-Opravené zavírání upomínky a stabilní pole Měsíc na iPhonu.
+Vlastní výběr měsíce s kompletním rámečkem a jednotnou velikostí na iPhonu.
