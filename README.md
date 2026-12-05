@@ -1,2 +1,2 @@
-# Správa nemovitostí 1.1.2
-Oprava číselníků, datumových polí, karty nájmu a dlaždic na Přehledu.
+# Správa nemovitostí 1.1.3
+Oprava mobilní aktualizace, editace nájemníka a datumové splatnosti.

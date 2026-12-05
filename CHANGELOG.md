@@ -1,7 +1,5 @@
 # Historie verzí
-## 1.1.2
-- Obnovena Správa číselníků.
-- Dispozice bytu je číselník.
-- Datumová a ostatní pole mají shodné rozměry.
-- Karta nájmu začíná údaji nájemníka.
-- Dlaždice nemovitostí vráceny na Přehled.
+## 1.1.3
+- Spolehlivější aktualizace mobilní PWA.
+- Editace nájemníka zachovává údaje.
+- Datum splatnosti je datumové pole.
