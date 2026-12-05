@@ -1,3 +1,3 @@
-# Správa nemovitostí 1.1.7
+# Správa nemovitostí 1.1.8
 
-Sjednocená editace všech dlaždic, karet a položek klepnutím.
+Oprava horního banneru při použití dolní navigace.
