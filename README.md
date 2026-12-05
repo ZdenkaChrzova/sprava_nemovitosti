@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.3.4
+### Správa nemovitostí 1.3.5
 
-Jednotný tmavě modrý vzhled všech běžných dlaždic, karet a položek.
+Přehlednější dlaždice nájemníků s informacemi po jednotlivých řádcích.
