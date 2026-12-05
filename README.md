@@ -1,3 +1,3 @@
-# Správa nemovitostí 1.2.1
+# Správa nemovitostí 1.2.2
 
-Prokliky na úplné přehledy jsou umístěné pod celými souhrnnými dlaždicemi.
+Celé souhrnné bannery jsou klikatelné. Nemovitosti otevírají stejnou dlaždicovou obrazovku jako dolní navigace.
