@@ -1,3 +1,3 @@
-# Správa nemovitostí 1.2.0
+# Správa nemovitostí 1.2.1
 
-Prokliky ze souhrnných dlaždic na přehled všech nemovitostí, jednotek, obsazených jednotek a aktivních nájmů.
+Prokliky na úplné přehledy jsou umístěné pod celými souhrnnými dlaždicemi.
