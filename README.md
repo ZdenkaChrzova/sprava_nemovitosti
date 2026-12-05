@@ -1,3 +1,3 @@
-# Správa nemovitostí 1.2.2
+# Správa nemovitostí 1.2.3
 
-Celé souhrnné bannery jsou klikatelné. Nemovitosti otevírají stejnou dlaždicovou obrazovku jako dolní navigace.
+Vizuálně odlišené souhrnné dlaždice, dlaždicové přehledy jednotek a upravené rozložení obrazovek.

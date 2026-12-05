@@ -1,8 +1,8 @@
 # Historie verzí
 
-## 1.2.2
-- Celý banner Nemovitosti je klikací.
-- Celý banner Jednotky je klikací.
-- Celý banner Obsazené je klikací.
-- Celý banner Aktivní nájmy je klikací.
-- Nemovitosti otevírají přesně stejnou dlaždicovou obrazovku jako položka Nemovitosti v dolní navigaci.
+## 1.2.3
+- Odstraněn text Klepnutím zobrazíte.
+- Čtyři souhrnné dlaždice mají jemně odlišné barvy ve světlém i tmavém režimu.
+- Všechny jednotky a obsazené jednotky se zobrazují jako dlaždice s ikonou dveří.
+- Přidat nemovitost a Přidat termín jsou zarovnané doprava.
+- Správa číselníků je výchozím stavem sbalená.

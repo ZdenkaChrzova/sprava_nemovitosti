@@ -11,3 +11,18 @@
 .stat-group{display:flex;flex-direction:column;min-width:0}.stat-group .stat{flex:1}.stat-link{display:block;width:100%;margin:7px 0 0;padding:7px 8px;background:transparent!important;color:var(--b)!important;border:0;border-radius:8px;box-shadow:none;text-align:center;font-size:12px;font-weight:700;line-height:1.25}.stat-link:active{background:var(--b2)!important;transform:scale(.99)}
 
 .stat-clickable{display:block;width:100%;min-height:110px;text-align:left;color:var(--t);background:var(--c);padding:16px}.stat-clickable span{display:block}.stat-clickable small{display:block;margin-top:8px;color:var(--b);font-size:12px;font-weight:700}.stat-clickable:active{transform:scale(.985);filter:brightness(.98)}
+
+/* v1.2.3: jemne odlisene souhrnne dlazdice */
+.stat-clickable{border-width:1px;border-style:solid;box-shadow:0 7px 22px #14365d24}
+.stat-clickable small{display:none}
+.stat-tone-1{background:linear-gradient(145deg,#eef6ff,#e2efff);border-color:#9fc5f5}
+.stat-tone-2{background:linear-gradient(145deg,#f1f8f4,#e3f2e9);border-color:#9dd2b2}
+.stat-tone-3{background:linear-gradient(145deg,#fff8eb,#ffefd1);border-color:#edc77d}
+.stat-tone-4{background:linear-gradient(145deg,#f6f1ff,#ede4ff);border-color:#bea8e8}
+.stat-tone-1 b{color:#176bc4}.stat-tone-2 b{color:#287a4d}.stat-tone-3 b{color:#a46400}.stat-tone-4 b{color:#7050a6}
+body.dark .stat-tone-1{background:linear-gradient(145deg,#243b5d,#1d304d);border-color:#527fb8}
+body.dark .stat-tone-2{background:linear-gradient(145deg,#233f36,#1b332b);border-color:#4f8d70}
+body.dark .stat-tone-3{background:linear-gradient(145deg,#4a3b22,#392e1c);border-color:#91703b}
+body.dark .stat-tone-4{background:linear-gradient(145deg,#3b3152,#302742);border-color:#76609b}
+body.dark .stat-tone-1 b{color:#86baff}body.dark .stat-tone-2 b{color:#83d2a4}body.dark .stat-tone-3 b{color:#f1c36d}body.dark .stat-tone-4 b{color:#c6a9f3}
+.overview-tile-grid{width:100%}
