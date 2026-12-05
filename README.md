@@ -1,3 +1,3 @@
-# Správa nemovitostí 1.1.5
+# Správa nemovitostí 1.1.6
 
-Oprava úprav a mazání termínů a ukládání údajů hlavního nájemníka při úpravě nájmu.
+Oprava duplicitních nájemníků v archivu a přiřazení nájemníka v detailu nájmu.
