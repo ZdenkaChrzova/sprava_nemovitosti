@@ -1,3 +1,3 @@
-# Správa nemovitostí 1.2.3
+## Správa nemovitostí 1.3.0
 
-Vizuálně odlišené souhrnné dlaždice, dlaždicové přehledy jednotek a upravené rozložení obrazovek.
+Nová nadřazená dlaždice Přehled nemovitostí a uživatelské řazení dlaždic a položek.

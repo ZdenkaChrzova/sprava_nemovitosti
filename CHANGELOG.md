@@ -1,8 +1,8 @@
-# Historie verzí
+## Historie verzí
 
-## 1.2.3
-- Odstraněn text Klepnutím zobrazíte.
-- Čtyři souhrnné dlaždice mají jemně odlišné barvy ve světlém i tmavém režimu.
-- Všechny jednotky a obsazené jednotky se zobrazují jako dlaždice s ikonou dveří.
-- Přidat nemovitost a Přidat termín jsou zarovnané doprava.
-- Správa číselníků je výchozím stavem sbalená.
+### 1.3.0
+- Jedna velká nadřazená dlaždice Přehled nemovitostí.
+- Čtyři vnitřní klikatelné souhrny ve stejné kontrastní barvě.
+- Názvy souhrnů jsou výraznější a zobrazené před počtem.
+- Dlaždice a seznamové položky lze uživatelsky seřadit.
+- Pořadí se ukládá do nastavení aplikace.
