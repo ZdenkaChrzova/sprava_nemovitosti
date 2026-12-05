@@ -1,3 +1,3 @@
-# Správa nemovitostí 1.1.4
+# Správa nemovitostí 1.1.5
 
-Den splatnosti v měsíci a rozšířený Servis s číselníky, exportem/importem zálohy, historií verzí a informacemi o aplikaci.
+Oprava úprav a mazání termínů a ukládání údajů hlavního nájemníka při úpravě nájmu.

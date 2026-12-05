@@ -1,9 +1,6 @@
 # Historie verzí
 
-## 1.1.4
-- Den splatnosti v měsíci jako kladné celé číslo 1 až 31.
-- Uživatelsky editovatelné číselníky.
-- Export a import JSON zálohy.
-- Popis historie verzí.
-- O aplikaci včetně copyrightu.
-- Import XLS odložen na později.
+## 1.1.5
+- Termín lze otevřít, upravit a smazat.
+- Úprava nájmu správně načte a uloží jméno, příjmení, telefon a e-mail hlavního nájemníka.
+- Úprava existujícího nájemníka nevytváří duplicitní vazbu.
