@@ -1,3 +1,3 @@
-## Správa nemovitostí 1.3.2
+### Správa nemovitostí 1.3.3
 
-Kompaktní přehled ve dvou řadách a třech sloupcích.
+Sjednocené rozestupy, čistší navigace, tmavě modré dlaždice a opravený počet nájemníků.

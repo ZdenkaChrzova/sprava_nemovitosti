@@ -35,3 +35,10 @@ body.dark .stat-tone-1 b{color:#86baff}body.dark .stat-tone-2 b{color:#83d2a4}bo
 
 /* v1.3.2: 2 rady x 3 sloupce */
 .summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.overview-hero .stat-clickable{min-height:88px;padding:10px}.overview-hero .stat-clickable span{font-size:14px}.overview-hero .stat-clickable b{font-size:22px;margin-top:7px}@media(max-width:620px){.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.overview-hero .stat-clickable{min-height:82px;padding:9px 8px}.overview-hero .stat-clickable span{font-size:12px;line-height:1.08}.overview-hero .stat-clickable b{font-size:20px;margin-top:6px}}
+
+/* v1.3.3: rozestupy, navigace a tmave modre dlazdice */
+.screen-actions{margin:0 0 18px}.screen-actions h2{margin:0}.tile-section-head{margin:22px 0 14px}.tile-section-head h2{margin:0}.section-head+.grid,.section-head+.list,.screen-actions+.grid,.screen-actions+.list{margin-top:0}.order-button,.hero-order-button{margin-left:10px}.overview-hero{margin-bottom:26px}
+/* Bez hlavniho prehledu jsou dlazdice ve svetlem rezimu tmave modre */
+body:not(.dark) .tile{background:linear-gradient(145deg,#172b4d,#203b68);border-color:#35527f;color:#f7fbff;box-shadow:0 7px 20px #10274638}body:not(.dark) .tile strong{color:#fff}body:not(.dark) .tile small{color:#c8d6ea}body:not(.dark) .tile .badge{background:#29466f;color:#eaf2ff}body:not(.dark) .tile i{filter:saturate(.9) brightness(1.15)}
+body.dark .tile{background:linear-gradient(145deg,#172b4d,#203b68);border-color:#425f8c;color:#f7fbff}body.dark .tile strong{color:#fff}body.dark .tile small{color:#c8d6ea}body.dark .tile .badge{background:#29466f;color:#eaf2ff}
+@media(max-width:620px){.screen-actions{margin-bottom:16px}.tile-section-head{margin:20px 0 12px}.order-button,.hero-order-button{margin-left:6px}}
