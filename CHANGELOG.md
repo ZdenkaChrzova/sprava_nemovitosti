@@ -1,7 +1,8 @@
 # Historie verzí
 
-## 1.1.6
-- Duplicitní vazby stejného nájemníka se při spuštění odstraní.
-- Archiv zobrazuje každého nájemníka pouze jednou.
-- Detail nájmu vyhledá první platnou osobu a nepoužije neplatnou vazbu.
-- Úprava nájmu načítá stejnou platnou osobu jako detail nájmu.
+## 1.1.7
+- Nemovitost se upravuje klepnutím na její detailní kartu.
+- Jednotka se upravuje klepnutím na její detailní kartu.
+- Nájem a hlavní nájemník se upravují klepnutím na kartu nájmu.
+- Nájemník a termín se upravují klepnutím na položku.
+- Samostatná tlačítka Upravit byla odstraněna.

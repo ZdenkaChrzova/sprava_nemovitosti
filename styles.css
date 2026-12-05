@@ -3,3 +3,5 @@
 .import-label{display:block;margin-top:12px}.import-label input{display:block;margin-top:6px;height:auto!important;min-height:42px!important;max-height:none!important}.service-section h3{margin-bottom:2px}.service-section p{margin-bottom:10px}
 
 .deadline-item{cursor:pointer}.deadline-item small{display:block;color:var(--m);margin-top:5px}.deadline-item:active{transform:scale(.995)}
+
+.editable-card,.tile,.leasebox,.item[data-person],.deadline-item{cursor:pointer;transition:transform .12s,filter .12s}.editable-card:active,.tile:active,.leasebox:active,.item[data-person]:active,.deadline-item:active{transform:scale(.992);filter:brightness(.98)}.tap-hint{display:block;color:var(--m);font-size:12px;margin-top:8px}
