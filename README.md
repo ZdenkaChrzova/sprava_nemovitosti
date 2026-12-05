@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.4.8
+### Správa nemovitostí 1.4.9
 
-Opravené potvrzení aktualizace a přehledná historie verzí od nejnovější.
+Oprava spuštění aplikace, načtení dat a obsluhy historie verzí.
