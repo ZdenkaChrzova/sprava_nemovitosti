@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.4.6
+### Správa nemovitostí 1.4.7
 
-Vlastní výběr měsíce s kompletním rámečkem a jednotnou velikostí na iPhonu.
+Opravený rámeček a tučná hodnota měsíce. Oznámení o aktualizaci čeká na potvrzení Rozumím.

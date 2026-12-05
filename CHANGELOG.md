@@ -1,6 +1,8 @@
 ### Historie verzí
 
-#### 1.4.6
-- Nativní ovladač měsíce je nahrazen vlastním tlačítkem se stabilním rámečkem.
-- Výběr měsíce a roku probíhá v samostatném dialogu.
-- Pole Měsíc má stejnou výšku, šířku, rámeček a zaoblení jako ostatní pole.
+#### 1.4.7
+- Rámeček pole Měsíc je vykreslen samostatným obalem, aby byl kompletní také na iPhonu.
+- Hodnota měsíce a roku je zobrazena tučně.
+- Oznámení Co je nového se považuje za přečtené až po stisknutí Rozumím.
+- Oznámení nelze před potvrzením zavřít klávesou Escape.
+- Doplněna informace Nainstalováno: verze 1.4.7.
