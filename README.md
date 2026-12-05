@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.4.4
+### Správa nemovitostí 1.4.5
 
-Opravené načítání zaplacených záloh do vyúčtování a velikost pole Měsíc na iPhonu.
+Opravené zavírání upomínky a stabilní pole Měsíc na iPhonu.

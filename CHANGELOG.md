@@ -1,8 +1,7 @@
 ### Historie verzí
 
-#### 1.4.4
-- Opraveno tlačítko Upomínka: otevře formulář upomínky místo formuláře měsíční platby.
-- Zaplacené zálohy na služby se při otevření vyúčtování znovu načtou z měsíčních plateb.
-- Přepočet proběhne také při změně začátku nebo konce období.
-- U již uloženého vyúčtování se nezobrazuje zastaralá dříve uložená vypočtená částka.
-- Pole Měsíc má na iPhonu stejnou výšku a rámeček jako ostatní pole.
+#### 1.4.5
+- Zavření upomínky křížkem ani tlačítkem Zavřít již neotevře měsíční platbu.
+- Kliknutí uvnitř dialogu se nepřenáší na platební dlaždici pod dialogem.
+- Nativní problematické pole měsíce na iPhonu je nahrazeno standardním výběrem měsíce a roku.
+- Výběr Měsíc má stejnou výšku, šířku, rámeček a zaoblení jako ostatní pole.
