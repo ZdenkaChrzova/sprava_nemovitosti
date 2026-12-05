@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.4.1
+### Správa nemovitostí 1.4.2
 
-Opravený instalační balíček a spolehlivější aktualizace mobilní PWA.
+Úprava pole Měsíc, stavu po splatnosti a přehlednější zobrazení měsíčních plateb.
