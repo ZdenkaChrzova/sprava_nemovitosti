@@ -1,3 +1,3 @@
-# Správa nemovitostí 1.1.8
+# Správa nemovitostí 1.2.0
 
-Oprava horního banneru při použití dolní navigace.
+Prokliky ze souhrnných dlaždic na přehled všech nemovitostí, jednotek, obsazených jednotek a aktivních nájmů.

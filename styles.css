@@ -5,3 +5,5 @@
 .deadline-item{cursor:pointer}.deadline-item small{display:block;color:var(--m);margin-top:5px}.deadline-item:active{transform:scale(.995)}
 
 .editable-card,.tile,.leasebox,.item[data-person],.deadline-item{cursor:pointer;transition:transform .12s,filter .12s}.editable-card:active,.tile:active,.leasebox:active,.item[data-person]:active,.deadline-item:active{transform:scale(.992);filter:brightness(.98)}.tap-hint{display:block;color:var(--m);font-size:12px;margin-top:8px}
+
+.stat{position:relative}.stat-link{display:inline-block;margin-top:8px;color:var(--b);font-weight:700;font-size:12px;text-decoration:none}.overview-row{cursor:pointer}.overview-row small{display:block;color:var(--m);margin-top:4px}
