@@ -1,7 +1,8 @@
 ### Historie verzí
 
-#### 1.4.3
-- U sekcí Platby nájemného a služeb a Vyúčtování služeb jsou opět viditelné rozbalovací šipky.
-- Pole Měsíc má zřetelný rámeček ve světlém i tmavém režimu.
-- Předpis, Uhrazeno a Datum jsou každý na vlastním řádku a hodnota zůstává vedle názvu.
-- Rozložení platební dlaždice je upravené pro mobilní šířku.
+#### 1.4.4
+- Opraveno tlačítko Upomínka: otevře formulář upomínky místo formuláře měsíční platby.
+- Zaplacené zálohy na služby se při otevření vyúčtování znovu načtou z měsíčních plateb.
+- Přepočet proběhne také při změně začátku nebo konce období.
+- U již uloženého vyúčtování se nezobrazuje zastaralá dříve uložená vypočtená částka.
+- Pole Měsíc má na iPhonu stejnou výšku a rámeček jako ostatní pole.

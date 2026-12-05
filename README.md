@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.4.3
+### Správa nemovitostí 1.4.4
 
-Obnovené rozbalovací šipky, zřetelný rámeček pole Měsíc a jednořádkové údaje plateb.
+Opravené načítání zaplacených záloh do vyúčtování a velikost pole Měsíc na iPhonu.
