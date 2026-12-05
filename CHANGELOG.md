@@ -1,7 +1,7 @@
 ### Historie verzí
 
-#### 1.3.5
-- Jméno a příjmení nájemníka jsou na samostatném řádku.
-- Role, mobil a e-mail jsou každý na vlastním řádku.
-- Název nemovitosti a jednotky je na posledním samostatném řádku.
-- Dlouhé e-mailové adresy se bezpečně zalamují uvnitř dlaždice.
+#### 1.4.1
+- Soubory jsou v instalačním ZIPu přímo v kořeni, bez nadřazené složky.
+- CSS, JavaScript a manifest používají verzované odkazy.
+- Registrace service workeru používá číslo verze v URL.
+- Cache service workeru byla zvýšena na v1.4.1.

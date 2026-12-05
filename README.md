@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.3.5
+### Správa nemovitostí 1.4.1
 
-Přehlednější dlaždice nájemníků s informacemi po jednotlivých řádcích.
+Opravený instalační balíček a spolehlivější aktualizace mobilní PWA.
