@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.4.2
+### Správa nemovitostí 1.4.3
 
-Úprava pole Měsíc, stavu po splatnosti a přehlednější zobrazení měsíčních plateb.
+Obnovené rozbalovací šipky, zřetelný rámeček pole Měsíc a jednořádkové údaje plateb.
