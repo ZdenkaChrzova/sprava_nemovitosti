@@ -1,8 +1,7 @@
 ### Historie verzí
 
-#### 1.3.3
-- Sjednocené odstupy tlačítek Upravit pořadí od dlaždic.
-- Z úplných přehledů odstraněno tlačítko Zpět na Přehled.
-- Návrat je dostupný přes spodní položku Přehled.
-- Počet nájemníků odpovídá unikátním osobám přiřazeným k aktivním nájmům.
-- Dlaždice ve světlém i tmavém režimu používají tmavě modrý vzhled.
+#### 1.3.4
+- Všechny běžné dlaždice mají tmavě modrý vzhled.
+- Tmavě modré jsou také detailní karty, seznamové položky, nájmy a sekce Servisu.
+- Hlavní nadřazená dlaždice Přehled nemovitostí zůstává barevně samostatná.
+- Vnitřní souhrnné poddlaždice hlavního přehledu zůstávají světlé a kontrastní.

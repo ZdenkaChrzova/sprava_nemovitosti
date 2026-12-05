@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.3.3
+### Správa nemovitostí 1.3.4
 
-Sjednocené rozestupy, čistší navigace, tmavě modré dlaždice a opravený počet nájemníků.
+Jednotný tmavě modrý vzhled všech běžných dlaždic, karet a položek.
