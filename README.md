@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.4.9
+### Správa nemovitostí 1.4.10
 
-Oprava spuštění aplikace, načtení dat a obsluhy historie verzí.
+Opravený návrat z otevřených položek přes křížek a tlačítko Zrušit.
