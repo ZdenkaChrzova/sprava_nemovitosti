@@ -1,8 +1,7 @@
 ###### Historie verzí
 
-####### 1.5.6
-- Opravené prázdné přehledy po aktualizaci na 1.5.5.
-- Pravidla rozúčtování jsou uložena bezpečně bez změny databázového schématu.
-- Zachováno nastavení pravidel podle nemovitosti, služby a období.
-- Přidáno bezpečné smazání pravidla.
-- Při chybě načtení se zobrazí informace místo tichého prázdného obsahu.
+####### 1.5.7
+- Opravené otevření databáze vytvořené verzí 1.5.5.
+- Databáze se již nepokouší otevřít se starším číslem verze.
+- Zachována všechna existující uživatelská data.
+- Zachována pravidla rozúčtování podle nemovitosti, služby a období.
