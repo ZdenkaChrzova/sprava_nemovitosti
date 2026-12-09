@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.5.9
+###### Správa nemovitostí 1.5.10
 
-Vyúčtování společných služeb podle pravidel a období.
+Obnova a ochrana vazeb dalších nájemníků.

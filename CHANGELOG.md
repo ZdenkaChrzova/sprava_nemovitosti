@@ -1,7 +1,7 @@
 ###### Historie verzí
 
-####### 1.5.9
-- Přidány společné služby: osvětlení, úklid, výtah, odpad, jímka, komíny, anténa a jiná služba.
-- Náklady se ukládají do vyúčtování nemovitosti s metodou platnou pro období.
-- Pro metodu Osoby × dny se zobrazuje náhled rozdělení mezi jednotky podle osobodnů.
-- Opravena historie verzí a označení nainstalované verze.
+####### 1.5.10
+- Osiřelé osoby pro rozúčtování se znovu propojí s evidencí osob a nájemním vztahem.
+- Jana Zajanová se obnoví jako společný nájemník nájmu, ke kterému je evidována pro rozúčtování.
+- Nájemníka připojeného k nájmu nelze smazat běžným smazáním osoby.
+- Opravný proces již nemaže chybné vazby, ale pokusí se je bezpečně obnovit.
