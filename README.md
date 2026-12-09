@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.5.8
+###### Správa nemovitostí 1.5.9
 
-Okamžité obnovení seznamu pravidel po přidání nebo úpravě.
+Vyúčtování společných služeb podle pravidel a období.

@@ -1,7 +1,7 @@
 ###### Historie verzí
 
-####### 1.5.8
-- Po uložení nového pravidla se seznam okamžitě obnoví.
-- Po změně metody se nová hodnota ihned zobrazí.
-- Nově přidané pravidlo pro topení nebo jinou službu se ihned objeví v přehledu.
-- Zachováno ukládání podle nemovitosti, služby a období.
+####### 1.5.9
+- Přidány společné služby: osvětlení, úklid, výtah, odpad, jímka, komíny, anténa a jiná služba.
+- Náklady se ukládají do vyúčtování nemovitosti s metodou platnou pro období.
+- Pro metodu Osoby × dny se zobrazuje náhled rozdělení mezi jednotky podle osobodnů.
+- Opravena historie verzí a označení nainstalované verze.
