@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.5.7
+###### Správa nemovitostí 1.5.8
 
-Oprava otevření existující databáze po instalaci verzí 1.5.5 a 1.5.6.
+Okamžité obnovení seznamu pravidel po přidání nebo úpravě.

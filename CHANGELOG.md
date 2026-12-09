@@ -1,7 +1,7 @@
 ###### Historie verzí
 
-####### 1.5.7
-- Opravené otevření databáze vytvořené verzí 1.5.5.
-- Databáze se již nepokouší otevřít se starším číslem verze.
-- Zachována všechna existující uživatelská data.
-- Zachována pravidla rozúčtování podle nemovitosti, služby a období.
+####### 1.5.8
+- Po uložení nového pravidla se seznam okamžitě obnoví.
+- Po změně metody se nová hodnota ihned zobrazí.
+- Nově přidané pravidlo pro topení nebo jinou službu se ihned objeví v přehledu.
+- Zachováno ukládání podle nemovitosti, služby a období.
