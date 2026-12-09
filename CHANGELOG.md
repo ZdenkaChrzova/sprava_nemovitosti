@@ -1,9 +1,8 @@
 ###### Historie verzí
 
-####### 1.5.5
-- Pravidla rozúčtování jsou samostatná pro nemovitost, službu a období.
-- Výchozí metoda vody je Osoby × dny.
-- Přidána metoda Podružné vodoměry a další klíče.
-- Překrývající se období stejné služby nelze uložit.
-- Faktura si ukládá použitou metodu a období pravidla.
-- Pravidla jsou součástí úplné JSON zálohy.
+####### 1.5.6
+- Opravené prázdné přehledy po aktualizaci na 1.5.5.
+- Pravidla rozúčtování jsou uložena bezpečně bez změny databázového schématu.
+- Zachováno nastavení pravidel podle nemovitosti, služby a období.
+- Přidáno bezpečné smazání pravidla.
+- Při chybě načtení se zobrazí informace místo tichého prázdného obsahu.
