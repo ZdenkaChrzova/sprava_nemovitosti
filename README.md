@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.5.10
+###### Správa nemovitostí 1.5.11
 
-Obnova a ochrana vazeb dalších nájemníků.
+Oprava novinek a zpřehlednění osob pro rozúčtování.

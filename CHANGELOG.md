@@ -1,7 +1,7 @@
 ###### Historie verzí
 
-####### 1.5.10
-- Osiřelé osoby pro rozúčtování se znovu propojí s evidencí osob a nájemním vztahem.
-- Jana Zajanová se obnoví jako společný nájemník nájmu, ke kterému je evidována pro rozúčtování.
-- Nájemníka připojeného k nájmu nelze smazat běžným smazáním osoby.
-- Opravný proces již nemaže chybné vazby, ale pokusí se je bezpečně obnovit.
+####### 1.5.11
+- Dialog Co je nového zobrazuje změny skutečně nainstalované verze.
+- Sekce byla přejmenována na Osoby rozhodné pro rozúčtování služeb.
+- Sekce je v detailu nájmu automaticky otevřená a obsahuje vysvětlení ovládání.
+- Zachována obnova a ochrana vazeb nájemníků.
