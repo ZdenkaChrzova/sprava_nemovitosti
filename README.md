@@ -1,3 +1,3 @@
-##### Správa nemovitostí 1.5.3
+##### Správa nemovitostí 1.5.4
 
-Výběr nájemníků pro vodu, editace měřidel, bezpečná validace faktur a přesné částky.
+Přímý výběr roku, měsíce a dne ve všech datumových polích a přehledné oddělování tisíců v číselných hodnotách.

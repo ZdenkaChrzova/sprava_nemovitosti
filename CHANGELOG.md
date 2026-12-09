@@ -1,8 +1,8 @@
 ##### Historie verzí
 
-###### 1.5.3
-- Výběr existujících nájemníků do osob pro rozúčtování vody.
-- Ruční přidání osoby zůstává zachováno.
-- Úprava založených měřidel a typy pro teplou a studenou vodu.
-- Formulář faktury zůstane při chybě otevřený a zvýrazní povinná pole.
-- Částky přijímají desetinnou čárku a zobrazují dvě desetinná místa.
+###### 1.5.4
+- Všechna datumová pole umožňují ruční zadání DD.MM.RRRR.
+- Kalendář nabízí přímý výběr roku, měsíce a dne.
+- Výběr data má tlačítka Potvrdit a Zrušit.
+- Číselné hodnoty se zobrazují s mezerami po tisících.
+- Peněžní částky se zobrazují na dvě desetinná místa a interně zůstávají přesné na haléře.
