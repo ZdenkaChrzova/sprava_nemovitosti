@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.5.12
+###### Správa nemovitostí 1.5.13
 
-Sjednocení označení osob pro rozúčtování služeb.
+Migrace osob na obecný model rozúčtování služeb.
