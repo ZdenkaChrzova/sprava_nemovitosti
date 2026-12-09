@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.6.0
+###### Správa nemovitostí 1.6.1
 
-Načtení a vytěžení faktur.
+Přesnější vytěžení faktur a vyúčtování.

@@ -1,7 +1,8 @@
 ###### Historie verzí
 
-####### 1.6.0
-- Načtení PDF a obrázků.
-- Vytěžení textových PDF pomocí PDF.js.
-- OCR skenů a fotografií pomocí Tesseract.js.
-- Předvyplnění údajů s povinnou ruční kontrolou.
+####### 1.6.1
+- Rozšířené vzory pro vyúčtování plynu innogy.
+- Vytěžení zúčtovacího období, data vystavení a data splatnosti.
+- Vytěžení spotřeby v kWh nebo m3.
+- Vytěžení ceny, přijatých záloh a přeplatku nebo nedoplatku.
+- Přeplatek se ukládá jako záporný zůstatek.
