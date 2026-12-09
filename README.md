@@ -1,3 +1,3 @@
-#### Správa nemovitostí 1.5.1
+#### Správa nemovitostí 1.5.2
 
-Aktuálně otevřená jednotka nebo nájem je v nadřazeném přehledu výrazně označený.
+Zvýraznění aktuální jednotky je upravené pro oba režimy a štítek je v pravém horním rohu dlaždice.
