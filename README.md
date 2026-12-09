@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.5.15
+###### Správa nemovitostí 1.6.0
 
-Jasnější osoby a vytápění společných prostor.
+Načtení a vytěžení faktur.

@@ -99,3 +99,5 @@ body.dark .card,body.dark .item,body.dark .leasebox,body.dark .service-section{b
 /* v1.5.11 */.occupant-help1511{margin:10px 0 2px;color:#c8d6ea;font-size:13px}
 
 /* v1.5.15 */.inclusion-help1515{margin:-4px 0 12px;color:#66758a;font-size:12px}.inclusion-subhead1515{margin:8px 0 6px;font-weight:800;color:var(--text)}body.dark .inclusion-help1515{color:#c8d6ea}
+
+.invoice-import160{padding:14px;border:1px solid #b8d5f7;border-radius:14px;background:#eef6ff;margin-bottom:14px;display:grid;gap:8px}.invoice-import160 small{color:#5d6b7d}.invoice-import160 textarea{width:100%;min-height:130px}body.dark .invoice-import160{background:#102a47;border-color:#315f91}body.dark .invoice-import160 small{color:#c8d6ea}
