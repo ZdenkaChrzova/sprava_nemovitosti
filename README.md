@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.5.11
+###### Správa nemovitostí 1.5.12
 
-Oprava novinek a zpřehlednění osob pro rozúčtování.
+Sjednocení označení osob pro rozúčtování služeb.
