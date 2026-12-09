@@ -1,8 +1,7 @@
 ###### Historie verzí
 
-####### 1.5.13
-- includedInWater je při prvním spuštění převedeno na includedInSettlement a serviceInclusions.
-- Po úspěšné migraci se staré pole z osob odstraní.
-- Dosavadní volba pro vodu zůstává zachována jako serviceInclusions.water.
-- Nově lze u osoby nastavit vodu, topení a společné služby podle osob.
-- Výpočty používají nový obecný model.
+####### 1.5.14
+- Opravena chyba inv is not defined v migrační funkci.
+- Migrace při prvním spuštění bezpečně přečte původní includedInWater.
+- Úvodní přehled se po aktualizaci stránky načte bez chybové hlášky.
+- Původní volba Voda a stočné se při migraci zachová.

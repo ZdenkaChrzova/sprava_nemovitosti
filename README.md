@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.5.13
+###### Správa nemovitostí 1.5.14
 
-Migrace osob na obecný model rozúčtování služeb.
+Oprava spuštění migrace a úvodního přehledu.
