@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.6.2
+###### Správa nemovitostí 1.6.3
 
-Oprava zobrazení vytěžených hodnot.
+Oprava formátu a validace částek.
