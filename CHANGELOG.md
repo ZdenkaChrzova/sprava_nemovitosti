@@ -1,8 +1,8 @@
 ###### Historie verzí
 
-####### 1.6.1
-- Rozšířené vzory pro vyúčtování plynu innogy.
-- Vytěžení zúčtovacího období, data vystavení a data splatnosti.
-- Vytěžení spotřeby v kWh nebo m3.
-- Vytěžení ceny, přijatých záloh a přeplatku nebo nedoplatku.
-- Přeplatek se ukládá jako záporný zůstatek.
+####### 1.6.2
+- Parser již hodnoty správně získával, ale vlastní datumová a číselná pole neaktualizovala viditelné ovládací prvky.
+- Po vytěžení se nyní synchronizuje skryté i viditelné datumové pole.
+- Synchronizují se také lokalizovaná číselná pole.
+- Změny jsou oznámeny událostmi input a change.
+- Stav vytěžení ukazuje počet doplněných polí.
