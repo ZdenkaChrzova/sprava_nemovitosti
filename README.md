@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.4.10
+#### Správa nemovitostí 1.5.0
 
-Opravený návrat z otevřených položek přes křížek a tlačítko Zrušit.
+Služby u nemovitostí a nájmů, osoby pro vodu, měřidla, odečty, vyúčtování nemovitosti a ruční faktury s vlastním obdobím.
