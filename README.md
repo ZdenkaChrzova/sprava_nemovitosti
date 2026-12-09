@@ -1,3 +1,3 @@
-#### Správa nemovitostí 1.5.0
+#### Správa nemovitostí 1.5.1
 
-Služby u nemovitostí a nájmů, osoby pro vodu, měřidla, odečty, vyúčtování nemovitosti a ruční faktury s vlastním obdobím.
+Aktuálně otevřená jednotka nebo nájem je v nadřazeném přehledu výrazně označený.
