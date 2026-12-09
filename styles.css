@@ -97,3 +97,5 @@ body.dark .card,body.dark .item,body.dark .leasebox,body.dark .service-section{b
 /* v1.5.9 */.common-toolbar159{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin:12px 0}.common-toolbar159 label{font-weight:800}.common-toolbar159 select{margin-top:6px}.allocation-preview159{display:grid;gap:4px;margin-top:8px;font-size:12px}.allocation-preview159 span{display:block}@media(max-width:620px){.common-toolbar159{grid-template-columns:1fr}}
 
 /* v1.5.11 */.occupant-help1511{margin:10px 0 2px;color:#c8d6ea;font-size:13px}
+
+/* v1.5.15 */.inclusion-help1515{margin:-4px 0 12px;color:#66758a;font-size:12px}.inclusion-subhead1515{margin:8px 0 6px;font-weight:800;color:var(--text)}body.dark .inclusion-help1515{color:#c8d6ea}

@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.5.14
+###### Správa nemovitostí 1.5.15
 
-Oprava spuštění migrace a úvodního přehledu.
+Jasnější osoby a vytápění společných prostor.
