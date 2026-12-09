@@ -1,3 +1,3 @@
-##### Správa nemovitostí 1.5.4
+###### Správa nemovitostí 1.5.5
 
-Přímý výběr roku, měsíce a dne ve všech datumových polích a přehledné oddělování tisíců v číselných hodnotách.
+Časově platná pravidla rozúčtování podle nemovitosti a služby.
