@@ -1,7 +1,8 @@
-#### Historie verzí
+##### Historie verzí
 
-##### 1.5.2
-- Aktuální jednotka je zřetelně zvýrazněná také ve světlém režimu.
-- Světlý režim používá světlou modrou plochu, tmavý text a výrazný modrý rámeček.
-- Štítek Aktuální jednotka je přesunutý do pravého horního rohu.
-- Štítek již nenarušuje řádek se stavem, podlažím a plochou jednotky.
+###### 1.5.3
+- Výběr existujících nájemníků do osob pro rozúčtování vody.
+- Ruční přidání osoby zůstává zachováno.
+- Úprava založených měřidel a typy pro teplou a studenou vodu.
+- Formulář faktury zůstane při chybě otevřený a zvýrazní povinná pole.
+- Částky přijímají desetinnou čárku a zobrazují dvě desetinná místa.

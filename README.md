@@ -1,3 +1,3 @@
-#### Správa nemovitostí 1.5.2
+##### Správa nemovitostí 1.5.3
 
-Zvýraznění aktuální jednotky je upravené pro oba režimy a štítek je v pravém horním rohu dlaždice.
+Výběr nájemníků pro vodu, editace měřidel, bezpečná validace faktur a přesné částky.
