@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.7.9
+# Správa nemovitostí 1.8.0
 
-Kontrolní volby v řádku a sbalené služby.
+Výpočtové jádro vyúčtování služeb s kontrolním náhledem.
