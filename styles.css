@@ -127,3 +127,6 @@ body.dark .card,body.dark .item,body.dark .leasebox,body.dark .service-section{b
 
 /* v1.8.2 */
 .collapsible182{flex-wrap:wrap}.collapse182{background:var(--b2)!important;color:var(--b)!important}.collapsible182 .order-button{margin-left:auto}
+
+/* v1.8.3 */
+.service-card181{scroll-margin:90px}.service-card181 .service-checks181 input{touch-action:manipulation}
