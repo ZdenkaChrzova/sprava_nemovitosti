@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.7.0
+###### Správa nemovitostí 1.7.1
 
-Obecné vytěžování faktur s jistotou údajů.
+Zpřesnění obecného vytěžování faktur.

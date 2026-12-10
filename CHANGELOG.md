@@ -1,8 +1,8 @@
 ###### Historie verzí
 
-####### 1.7.0
-- Obecné vytěžovací jádro pro různé dodavatele.
-- Zachování řádků a prostorového pořadí textu z PDF.
-- Slovníky běžných označení polí a záložní čtení z názvu souboru.
-- Jistota každého pole a souhrnný stav vytěžení.
-- Kontrolní výpočet nákladů, záloh a doplatku či přeplatku.
+####### 1.7.1
+- Hlavní údaje se přednostně hledají v souhrnu první strany.
+- Fakturované období se čte pouze za jeho popiskem.
+- Spotřeba vody se bere z řádku Fakt. vodné, ne z grafů a upozornění.
+- Zahrnuté zálohy a částka k úhradě mají vlastní jednoznačné vzory.
+- Číslo faktury se již nemůže zaměnit za běžné slovo.
