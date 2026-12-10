@@ -124,3 +124,6 @@ body.dark .card,body.dark .item,body.dark .leasebox,body.dark .service-section{b
 
 /* v1.8.1 */
 .service-checks181{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px}.service-checks181 label{display:flex;align-items:center;gap:7px;color:#fff;font-size:12px;font-weight:800}.service-checks181 input{width:20px!important;height:20px!important;min-height:20px!important;max-height:20px!important}.service-card181>div{cursor:default}@media(max-width:430px){.service-checks181{flex-direction:column;gap:7px}}
+
+/* v1.8.2 */
+.collapsible182{flex-wrap:wrap}.collapse182{background:var(--b2)!important;color:var(--b)!important}.collapsible182 .order-button{margin-left:auto}
