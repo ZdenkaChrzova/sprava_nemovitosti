@@ -1,3 +1,3 @@
-# Správa nemovitostí 1.8.0
+## Správa nemovitostí 1.8.6
 
-Výpočtové jádro vyúčtování služeb s kontrolním náhledem.
+Obnovené služby ve výpočtu, dynamický kalendář a rozpad navazujících nájmů.
