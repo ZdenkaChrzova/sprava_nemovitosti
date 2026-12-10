@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.7.5
+###### Správa nemovitostí 1.7.7
 
-Oprava mazání a společný řádek checkboxů.
+Kontrolní volby v jednom řádku.

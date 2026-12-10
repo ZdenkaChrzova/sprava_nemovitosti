@@ -1,5 +1,5 @@
 ###### Historie verzí
 
-####### 1.7.5
-- Jediné tlačítko Smazat fakturu při každém otevření.
-- Checkboxy Zahrnout do vyúčtování a Údaje zkontrolovány v jednom řádku.
+####### 1.7.7
+- Zahrnout do vyúčtování a Údaje zkontrolovány vedle sebe.
+- Seskupení probíhá až po konečném řazení formuláře.
