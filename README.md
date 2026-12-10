@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.7.8
+###### Správa nemovitostí 1.7.9
 
-Definitivní oprava řádku kontrolních voleb.
+Kontrolní volby v řádku a sbalené služby.

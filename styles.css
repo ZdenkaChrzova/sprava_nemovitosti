@@ -115,3 +115,6 @@ body.dark .card,body.dark .item,body.dark .leasebox,body.dark .service-section{b
 
 /* v1.7.6 */
 .actions176{display:grid!important;grid-template-columns:auto 1fr auto auto!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important}.actions176>#featureDelete176{grid-column:1;justify-self:start;margin:0}.actions176>span{grid-column:2}.actions176>[data-feature-close]{grid-column:3}.actions176>button[type=submit]{grid-column:4}@media(max-width:390px){.actions176{gap:4px!important}.actions176 button{padding:8px 6px!important;font-size:11px!important}}
+
+/* v1.7.9 */
+.checkbox-row175>.check-row150{grid-column:auto!important;width:auto!important;max-width:none!important;margin:0!important}.checkbox-row175>.check-row150.wide{grid-column:auto!important}@media(max-width:430px){.checkbox-row175{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.checkbox-row175>.check-row150{grid-column:auto!important}}
