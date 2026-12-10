@@ -131,4 +131,5 @@ body.dark .card,body.dark .item,body.dark .leasebox,body.dark .service-section{b
 /* v1.8.3 */
 .service-card181{scroll-margin:90px}.service-card181 .service-checks181 input{touch-action:manipulation}
 
-/* v1.8.5 */.recalc185{width:100%;margin:0 0 10px;min-height:44px}
+/* v1.8.4 */
+.calc-actions184{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;padding:10px;background:var(--c);border-bottom:1px solid var(--l)}.calc-actions184 button{flex:1;min-height:44px;background:#0b5fc6;color:#fff;touch-action:manipulation}.calc-actions184 small{font-size:11px;color:var(--m)}.calc-actions184.bottom{position:static;border:0;padding:12px 0}.calc-detail184{margin-top:5px}.calc-detail184 summary{font-size:11px;color:#0b5fc6;cursor:pointer}.calc-detail184 p{margin:3px 0;font-size:11px}
