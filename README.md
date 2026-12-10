@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.7.4
+###### Správa nemovitostí 1.7.5
 
-Přepracované formuláře a viditelné mazání.
+Oprava mazání a společný řádek checkboxů.

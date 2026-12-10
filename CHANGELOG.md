@@ -1,7 +1,5 @@
 ###### Historie verzí
 
-####### 1.7.4
-- Smazat fakturu vlevo ve spodní liště.
-- Období od a do ve stejné řadě.
-- Stav vedle názvu vyúčtování.
-- Číslo faktury na samostatném řádku.
+####### 1.7.5
+- Jediné tlačítko Smazat fakturu při každém otevření.
+- Checkboxy Zahrnout do vyúčtování a Údaje zkontrolovány v jednom řádku.
