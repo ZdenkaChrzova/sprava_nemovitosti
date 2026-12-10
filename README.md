@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.6.3
+###### Správa nemovitostí 1.7.0
 
-Oprava formátu a validace částek.
+Obecné vytěžování faktur s jistotou údajů.

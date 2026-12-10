@@ -1,7 +1,8 @@
 ###### Historie verzí
 
-####### 1.6.3
-- Číselná pole používají step="any" a přijímají desetinné hodnoty.
-- Viditelné hodnoty zůstávají v českém formátu, například 39 922,97.
-- Skrytá HTML číselná pole používají platný technický formát 39922.97.
-- Opravené ukládání záporného přeplatku a částek s haléři.
+####### 1.7.0
+- Obecné vytěžovací jádro pro různé dodavatele.
+- Zachování řádků a prostorového pořadí textu z PDF.
+- Slovníky běžných označení polí a záložní čtení z názvu souboru.
+- Jistota každého pole a souhrnný stav vytěžení.
+- Kontrolní výpočet nákladů, záloh a doplatku či přeplatku.
