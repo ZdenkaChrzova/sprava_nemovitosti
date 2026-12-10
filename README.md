@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.7.1
+###### Správa nemovitostí 1.7.2
 
-Zpřesnění obecného vytěžování faktur.
+Oprava vytěžování vyúčtování plynu.
