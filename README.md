@@ -1,3 +1,3 @@
-## Správa nemovitostí 1.8.6
+### Správa nemovitostí 1.8.7
 
-Obnovené služby ve výpočtu, dynamický kalendář a rozpad navazujících nájmů.
+Sjednocené nastavení služeb v Servisu a přehled aktivních služeb u nemovitosti.
