@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.7.3
+###### Správa nemovitostí 1.7.4
 
-Faktury, vyúčtování a pravidla podle nemovitostí.
+Přepracované formuláře a viditelné mazání.
