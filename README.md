@@ -1,3 +1,3 @@
-### Správa nemovitostí 1.8.7
+#### Správa nemovitostí 1.8.8
 
-Sjednocené nastavení služeb v Servisu a přehled aktivních služeb u nemovitosti.
+Rychlý checkbox Aktivní v Servisu a zachované tlačítko Upravit pro ostatní parametry služby.

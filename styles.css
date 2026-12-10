@@ -136,3 +136,6 @@ body.dark .card,body.dark .item,body.dark .leasebox,body.dark .service-section{b
 
 /* v1.8.7 */
 .service-readonly187>div{cursor:default}.service-note187{margin:10px 0 2px;color:#c8d6ea;font-size:13px}.service-readonly187 small{margin-top:4px}
+
+/* v1.8.8 */
+.rule-actions188{display:flex;align-items:center;gap:10px;flex:0 0 auto}.rule-active188{display:flex;align-items:center;gap:7px;color:#fff;font-size:12px;font-weight:800}.rule-active188 input{width:22px!important;height:22px!important;min-height:22px!important;max-height:22px!important}.rule-card188.inactive188{opacity:.68}.rule-card188.inactive188 h3{color:#d8e0ec}@media(max-width:520px){.rule-card188{align-items:flex-start}.rule-actions188{flex-direction:column;align-items:stretch}.rule-active188{justify-content:center}.rule-actions188 button{width:100%}}
