@@ -1,3 +1,8 @@
+### 1.10.3
+- Opraveno přiřazení do konstanty renderCalculation180, které přerušovalo spuštění skriptu.
+- Nastavení sbalení termínů se čte až po otevření IndexedDB.
+- Bez změny výpočtového jádra, výsledků, uložených dat a schématu IndexedDB 7.
+
 ### 1.10.2
 - Pevná sekce Rozpis služeb v detailu vyúčtování nájmu.
 - Zobrazení uložených položek, období, metod, podkladů a zdrojového vyúčtování.

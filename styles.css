@@ -245,3 +245,5 @@ body.dark .picker-quick190 button{background:#153f29;color:#a8e7bf;border-color:
 #leaseServiceBreakdown1102[hidden]{display:none!important}
 .lease-breakdown-warning1102{padding:10px 12px;border-radius:8px;background:#fff1d6;color:#714600;border:1px solid #c99432;line-height:1.4}
 body.dark .lease-breakdown-warning1102{background:#40321b;color:#ffe2a6;border-color:#b99145}
+
+/* v1.10.3: oprava inicializace JavaScriptu; vizuální pravidla zůstávají beze změny. */
