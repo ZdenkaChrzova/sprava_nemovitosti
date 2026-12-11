@@ -1,7 +1,8 @@
 ## Historie verzí
 
-### 1.9.3
-- Přepínače aktivních služeb pro každý nájemní vztah.
-- Výpočet respektuje vypnutou službu a výchozí zahrnutí nemovitosti.
-- Mobilní dialog vyúčtování zůstává v šířce obrazovky.
-- Dlouhé názvy dodavatelů a příloh se bezpečně zalamují nebo zkrátí.
+### 1.9.4
+- Automatické založení podporovaných služeb a pravidel nové nemovitosti.
+- Voda a topení jsou aktivní; ostatní služby se založí jako neaktivní.
+- Odebrání komínů a společné antény z nových nabídek bez mazání starších dat.
+- Zachování otevřené nemovitosti po uložení nebo smazání pravidla v Servisu.
+- Tlačítko Smazat pravidlo ve spodní liště formuláře.

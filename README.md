@@ -1,3 +1,3 @@
-####### Správa nemovitostí 1.9.3
+####### Správa nemovitostí 1.9.4
 
-Přepínače služeb u nájmu a mobilní vyúčtování.
+Výchozí služby a opravy pracovního postupu Servisu.
