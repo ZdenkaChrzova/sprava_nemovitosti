@@ -1,3 +1,3 @@
-####### Správa nemovitostí 1.9.4
+####### Správa nemovitostí 1.9.5
 
-Výchozí služby a opravy pracovního postupu Servisu.
+Oprava zachování otevřené nemovitosti v Servisu.
