@@ -1,3 +1,3 @@
-####### Správa nemovitostí 1.10.0
+####### Správa nemovitostí 1.10.1
 
-Vyúčtování jednotlivých nájmů.
+Rozpis služeb v detailu nájemního vyúčtování.

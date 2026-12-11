@@ -1,3 +1,8 @@
+### 1.10.1
+- Rozpis uložených služeb v detailu vyúčtování nájmu.
+- Období, metoda, podklad a zdrojové vyúčtování.
+- Bez změn výpočtů a databáze.
+
 ### Historie verzí
 
 #### 1.10.0
