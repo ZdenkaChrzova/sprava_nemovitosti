@@ -1,3 +1,3 @@
-##### Správa nemovitostí 1.8.9
+##### Správa nemovitostí 1.8.10
 
-Obecné vytěžování čísla faktury a oddělení údajů podle stran dokumentu.
+Přesnější obecné párování údajů při vytěžování faktur.
