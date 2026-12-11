@@ -240,3 +240,8 @@ body.dark .picker-quick190 button{background:#153f29;color:#a8e7bf;border-color:
 
 /* v1.10.1: read-only service breakdown */
 .lease-breakdown1101{margin:16px 0;padding:14px;border:1px solid var(--l);border-radius:12px;background:var(--bg);color:var(--t)}.lease-breakdown1101:empty{display:none}.lease-breakdown1101 h3{margin:0 0 8px;font-size:17px}.lease-source1101{margin:0 0 12px;font-size:12px;overflow-wrap:anywhere}.lease-service-item1101{padding:12px;margin:8px 0;border:1px solid var(--l);border-radius:10px;background:var(--c)}.lease-service-head1101{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.lease-service-head1101 b{white-space:nowrap}.lease-service-item1101 p{margin:5px 0 0;font-size:12px;overflow-wrap:anywhere}.lease-breakdown-total1101{margin:12px 0 0;font-weight:800;color:var(--t)}@media(max-width:400px){.lease-service-head1101{flex-direction:column;gap:4px}}
+
+/* v1.10.2: persistent read-only breakdown, visible in both themes */
+#leaseServiceBreakdown1102[hidden]{display:none!important}
+.lease-breakdown-warning1102{padding:10px 12px;border-radius:8px;background:#fff1d6;color:#714600;border:1px solid #c99432;line-height:1.4}
+body.dark .lease-breakdown-warning1102{background:#40321b;color:#ffe2a6;border-color:#b99145}

@@ -1,3 +1,9 @@
+### 1.10.2
+- Pevná sekce Rozpis služeb v detailu vyúčtování nájmu.
+- Zobrazení uložených položek, období, metod, podkladů a zdrojového vyúčtování.
+- Upozornění na chybějící položky, bez automatického vytváření.
+- Bez změn výpočtového jádra a databáze.
+
 ### 1.10.1
 - Rozpis uložených služeb v detailu vyúčtování nájmu.
 - Období, metoda, podklad a zdrojové vyúčtování.

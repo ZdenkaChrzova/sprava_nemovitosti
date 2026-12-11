@@ -1,4 +1,4 @@
-const VERSION='1.10.1',DB_VERSION=7,DB='spravaNemovitostiDB';let db,S={p:null,u:null,l:null,form:null};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],E=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),today=()=>new Date().toISOString().slice(0,10),fmt=v=>{if(!v)return'—';let[y,m,d]=v.split('-');return`${d}.${m}.${y}`},cash=v=>v?Number(v).toLocaleString('cs-CZ')+' Kč':'—',uid=()=>crypto.randomUUID?.()||Date.now()+'';
+const VERSION='1.10.2',DB_VERSION=7,DB='spravaNemovitostiDB';let db,S={p:null,u:null,l:null,form:null};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],E=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),today=()=>new Date().toISOString().slice(0,10),fmt=v=>{if(!v)return'—';let[y,m,d]=v.split('-');return`${d}.${m}.${y}`},cash=v=>v?Number(v).toLocaleString('cs-CZ')+' Kč':'—',uid=()=>crypto.randomUUID?.()||Date.now()+'';
 const C={propertyTypes:['Bytový dům','Rodinný dům','Samostatný byt','Jiná'],unitTypes:['Byt','Nebytový prostor','Garáž','Parkovací stání','Jiná'],unitLayouts:['1+kk','1+1','2+kk','2+1','3+kk','3+1','4+kk','4+1','Jiná'],unitStatuses:['Volná','Obsazená','Rezervovaná','Připravuje se'],leaseStatuses:['Připravovaný','Budoucí','Aktivní','Končící','Ukončený','Zrušený','Archivovaný'],roles:['Hlavní nájemník','Společný nájemník','Další uživatel','Ručitel'],deadlineTypes:['Konec smlouvy','Revize','Vyúčtování','Pojištění','Kontrola','Jiné'],floors:['Suterén','Přízemí','1. patro','2. patro','3. patro','4. patro','5. patro','Podkroví'],meterTypes:['Vodoměr – studená voda','Vodoměr – teplá voda','Vodoměr – společný','Plynoměr','Elektroměr','Měřič tepla','Jiné měřidlo']};
 const F={property:[['name','Název','text',1],['type','Typ','cat:propertyTypes'],['street','Ulice','text'],['city','Obec','text'],['postalCode','PSČ','text'],['acquisitionDate','Datum nabytí','date'],['owner','Vlastník / spoluvlastník','text'],['note','Poznámka','textarea']],unit:[['name','Označení jednotky','text',1],['type','Typ','cat:unitTypes'],['floor','Podlaží','cat:floors'],['layout','Dispozice bytu','cat:unitLayouts'],['area','Plocha m²','number'],['status','Stav','cat:unitStatuses'],['usualRent','Obvyklé nájemné','number'],['note','Poznámka','textarea']],lease:[['tenantFirstName','Jméno hlavního nájemníka','text',1],['tenantLastName','Příjmení hlavního nájemníka','text',1],['tenantPhone','Telefon nájemníka','tel'],['tenantEmail','E-mail nájemníka','email'],['tenantRole','Role v nájmu','cat:roles'],['startDate','Začátek nájmu','date',1],['endDate','Konec nájmu','date'],['signatureDate','Datum podpisu','date'],['dueDay','Den splatnosti v měsíci','positiveInt'],['rentAmount','Nájemné','number'],['servicesAmount','Zálohy na služby','number'],['depositRequired','Kauce','number'],['status','Stav','cat:leaseStatuses'],['note','Poznámka','textarea']],person:[['firstName','Jméno','text',1],['lastName','Příjmení','text',1],['birthDate','Datum narození','date'],['role','Role v nájmu','cat:roles'],['phone','Telefon','tel'],['email','E-mail','email'],['address','Adresa','text'],['note','Poznámka','textarea']],deadline:[['name','Název termínu','text',1],['type','Typ','cat:deadlineTypes'],['date','Datum','date',1],['status','Stav','select:Plánovaný|Splněný|Zrušený'],['note','Poznámka','textarea']]};
 function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,DB_VERSION);r.onupgradeneeded=e=>{let d=r.result,t=r.transaction,m=(n,idx=[],opt={keyPath:'id',autoIncrement:true})=>{let s=d.objectStoreNames.contains(n)?t.objectStore(n):d.createObjectStore(n,opt);idx.forEach(i=>{if(!s.indexNames.contains(i))s.createIndex(i,i)});return s};m('properties');m('units',['propertyId']);m('people');m('leases',['propertyId','unitId','status']);m('leaseTenants',['leaseId','personId']);m('deadlines',['date']);m('monthlyPayments',['leaseId','dueDate','status','periodKey','reminderStatus']);m('paymentReminders',['monthlyPaymentId','leaseId','reminderDate','status']);m('settlements',['leaseId','periodFrom','periodTo','status','resultType']);m('settlementItems',['settlementId','serviceType']);m('propertyServices',['propertyId','serviceType']);m('leaseServiceSettings',['leaseId','serviceType']);m('leaseOccupants',['leaseId','personId']);m('meters',['propertyId','unitId','meterType']);m('meterReadings',['meterId','unitId','leaseId','readingDate']);m('propertySettlements',['propertyId','status']);m('serviceInvoices',['settlementId','propertyId','serviceType','periodFrom','periodTo']);m('invoiceLeaseParticipants',['invoiceId','leaseId','unitId']);m('invoiceFiles',['invoiceId','settlementId']);m('settings',[],{keyPath:'key'});if(e.oldVersion<2)t.objectStore('settings').put({key:'migrationPending',value:true})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}const os=(n,m='readonly')=>db.transaction(n,m).objectStore(n),all=n=>new Promise(o=>{let r=os(n).getAll();r.onsuccess=()=>o(r.result)}),get=(n,id)=>new Promise(o=>{let r=os(n).get(Number(id));r.onsuccess=()=>o(r.result)}),put=(n,v)=>new Promise(o=>{let r=os(n,'readwrite').put(v);r.onsuccess=()=>o(r.result)}),del=(n,id)=>new Promise(o=>{let r=os(n,'readwrite').delete(+id);r.onsuccess=o});async function setting(k,v){if(arguments.length>1)return put('settings',{key:k,value:v});return new Promise(o=>{let r=os('settings').get(k);r.onsuccess=()=>o(r.result?.value)})}function setHeader(title='Přehled'){let el=$('#path');if(el)el.textContent=title}function show(id){let titles={overview:'Přehled',properties:'Nemovitosti',deadlines:'Termíny',service:'Servis'};if(titles[id])setHeader(titles[id]);$$('.view').forEach(x=>x.classList.remove('active'));$('#'+id).classList.add('active');$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.go===id||['property','unit','lease'].includes(id)&&x.dataset.go==='properties'));scrollTo(0,0)}function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2400)}async function migrate(){if(!await setting('migrationPending'))return;for(let l of await all('leases')){if(l.tenantId&&!l.primaryTenantId){l.primaryTenantId=l.tenantId;l.startDate=l.startDate||l.start;l.endDate=l.endDate||l.end;l.rentAmount=l.rentAmount||l.rent;await put('leases',l);await put('leaseTenants',{leaseId:l.id,personId:l.tenantId,role:'Hlavní nájemník'})}}await setting('migrationPending',false)}
@@ -1581,23 +1581,54 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-create-lease
 const renderCalculationBase110=renderCalculation180;renderCalculation180=function(r){renderCalculationBase110(r);if(currentSettlement150)renderLeaseSettlementSummary110(r,currentSettlement150)};
 
 
-/* v1.10.1: read-only detail of allocated services in lease settlement */
-const openSettlementBase1101=openSettlement;
+/* v1.10.2: read-only lease settlement breakdown; no calculations or database writes. */
+const openSettlementBase1102=openSettlement;
 openSettlement=async function(id=null){
- await openSettlementBase1101(id);
- const form=$('#settlementForm');
- let box=$('#leaseServiceBreakdown1101');
- if(!box){box=document.createElement('section');box.id='leaseServiceBreakdown1101';box.className='lease-breakdown1101';form.querySelector('.actions')?.before(box)}
- box.replaceChildren();
- if(!id)return;
- const settlement=await get('settlements',id);
- if(!settlement?.sourcePropertySettlementId)return;
- const items=(await all('settlementItems')).filter(x=>Number(x.settlementId)===Number(id));
- const source=await get('propertySettlements',settlement.sourcePropertySettlementId);
- const title=document.createElement('h3');title.textContent='Rozpis služeb';box.append(title);
- const origin=document.createElement('p');origin.className='lease-source1101';origin.textContent='Zdrojové vyúčtování nemovitosti: '+(source?.title||'záznam č. '+settlement.sourcePropertySettlementId);box.append(origin);
- if(!items.length){let p=document.createElement('p');p.textContent='K tomuto vyúčtování zatím nejsou uložené položky služeb.';box.append(p);return}
- for(const item of items){let section=document.createElement('section');section.className='lease-service-item1101';let heading=document.createElement('div');heading.className='lease-service-head1101';let name=document.createElement('strong');name.textContent=item.serviceName||ruleServiceName155(item.serviceType||'')||'Služba';let amount=document.createElement('b');amount.textContent=moneyCents(item.actualCostsCents||0);heading.append(name,amount);section.append(heading);
- for(const text of [item.periodFrom&&item.periodTo?'Období: '+fmt(item.periodFrom)+' – '+fmt(item.periodTo):'',item.method?'Metoda: '+item.method:'',item.detail?'Podklad: '+item.detail:'']){if(!text)continue;let p=document.createElement('p');p.textContent=text;section.append(p)}box.append(section)}
- const total=items.reduce((sum,x)=>sum+(Number(x.actualCostsCents)||0),0),check=document.createElement('p');check.className='lease-breakdown-total1101';check.textContent='Součet služeb: '+moneyCents(total)+(total===settlement.actualCostsCents?'':' (nesouhlasí s celkovými náklady)');box.append(check)
+  await openSettlementBase1102(id);
+  const box=$('#leaseServiceBreakdown1102');
+  if(!box)return;
+  box.replaceChildren();
+  box.hidden=!id;
+  if(!id)return;
+  const heading=document.createElement('h3');
+  heading.textContent='Rozpis služeb';
+  box.append(heading);
+  try{
+    const settlement=await get('settlements',Number(id));
+    if(!settlement){const warning=document.createElement('p');warning.className='lease-breakdown-warning1102';warning.textContent='Vyúčtování nebylo nalezeno.';box.append(warning);return;}
+    const items=(await all('settlementItems')).filter(x=>String(x.settlementId)===String(settlement.id));
+    if(settlement.sourcePropertySettlementId!=null && settlement.sourcePropertySettlementId!==''){
+      const source=await get('propertySettlements',Number(settlement.sourcePropertySettlementId));
+      const origin=document.createElement('p');origin.className='lease-source1101';
+      origin.textContent='Zdrojové vyúčtování nemovitosti: '+(source?.title||source?.name||'záznam č. '+settlement.sourcePropertySettlementId);
+      box.append(origin);
+    }else{
+      const notice=document.createElement('p');notice.className='lease-breakdown-warning1102';notice.textContent='Zdrojové vyúčtování nemovitosti není uvedeno.';box.append(notice);
+    }
+    if(!items.length){const warning=document.createElement('p');warning.className='lease-breakdown-warning1102';warning.textContent='U tohoto vyúčtování nejsou uložené položky služeb. Nic nebylo automaticky vytvořeno.';box.append(warning);return;}
+    for(const item of items){
+      const section=document.createElement('section');section.className='lease-service-item1101';
+      const head=document.createElement('div');head.className='lease-service-head1101';
+      const name=document.createElement('strong');name.textContent=item.serviceName||ruleServiceName155(item.serviceType||'')||'Služba';
+      const amount=document.createElement('b');amount.textContent=moneyCents(Number(item.actualCostsCents)||0);
+      head.append(name,amount);section.append(head);
+      for(const line of [
+        'Období: '+(item.periodFrom?fmt(item.periodFrom):'neuvedeno')+' – '+(item.periodTo?fmt(item.periodTo):'neuvedeno'),
+        'Metoda: '+(item.method||'neuvedena'),
+        'Podklad: '+(item.detail||'neuveden')
+      ]){const row=document.createElement('p');row.textContent=line;section.append(row);}
+      box.append(section);
+    }
+    const sum=items.reduce((n,x)=>n+(Number(x.actualCostsCents)||0),0);
+    const total=document.createElement('p');total.className='lease-breakdown-total1101';
+    total.textContent='Součet služeb: '+moneyCents(sum);
+    box.append(total);
+    if(sum!==Number(settlement.actualCostsCents||0)){
+      const warning=document.createElement('p');warning.className='lease-breakdown-warning1102';
+      warning.textContent='Upozornění: součet uložených položek se liší od skutečných nákladů vyúčtování.';box.append(warning);
+    }
+  }catch(error){
+    console.error('Rozpis služeb 1.10.2:',error);
+    const warning=document.createElement('p');warning.className='lease-breakdown-warning1102';warning.textContent='Rozpis služeb se nepodařilo načíst. Uložené údaje nebyly změněny.';box.append(warning);
+  }
 };
