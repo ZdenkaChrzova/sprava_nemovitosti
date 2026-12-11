@@ -1,3 +1,3 @@
-####### Správa nemovitostí 1.9.6
+####### Správa nemovitostí 1.9.7
 
-Skrytí starých služeb a oprava stavu Servisu.
+Oprava označení měsíční platby jako zaplacené.
