@@ -1,3 +1,10 @@
+### 1.10.4
+- Výběr jednotlivých předpisů v rámci jednoho nájmu.
+- Hromadná úprava nájemného, záloh a splatnosti.
+- Hromadné označení nájemného, služeb nebo obojího jako zaplaceného.
+- Potvrzení před změnami, ochrana existujících úhrad, atomický zápis.
+- Výpočtové jádro a IndexedDB 7 beze změn.
+
 ### 1.10.3
 - Opraveno přiřazení do konstanty renderCalculation180, které přerušovalo spuštění skriptu.
 - Nastavení sbalení termínů se čte až po otevření IndexedDB.

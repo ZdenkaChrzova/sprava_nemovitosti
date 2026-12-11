@@ -1,4 +1,4 @@
-const VERSION='1.10.3',DB_VERSION=7,DB='spravaNemovitostiDB';let db,S={p:null,u:null,l:null,form:null};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],E=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),today=()=>new Date().toISOString().slice(0,10),fmt=v=>{if(!v)return'—';let[y,m,d]=v.split('-');return`${d}.${m}.${y}`},cash=v=>v?Number(v).toLocaleString('cs-CZ')+' Kč':'—',uid=()=>crypto.randomUUID?.()||Date.now()+'';
+const VERSION='1.10.4',DB_VERSION=7,DB='spravaNemovitostiDB';let db,S={p:null,u:null,l:null,form:null};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],E=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),today=()=>new Date().toISOString().slice(0,10),fmt=v=>{if(!v)return'—';let[y,m,d]=v.split('-');return`${d}.${m}.${y}`},cash=v=>v?Number(v).toLocaleString('cs-CZ')+' Kč':'—',uid=()=>crypto.randomUUID?.()||Date.now()+'';
 const C={propertyTypes:['Bytový dům','Rodinný dům','Samostatný byt','Jiná'],unitTypes:['Byt','Nebytový prostor','Garáž','Parkovací stání','Jiná'],unitLayouts:['1+kk','1+1','2+kk','2+1','3+kk','3+1','4+kk','4+1','Jiná'],unitStatuses:['Volná','Obsazená','Rezervovaná','Připravuje se'],leaseStatuses:['Připravovaný','Budoucí','Aktivní','Končící','Ukončený','Zrušený','Archivovaný'],roles:['Hlavní nájemník','Společný nájemník','Další uživatel','Ručitel'],deadlineTypes:['Konec smlouvy','Revize','Vyúčtování','Pojištění','Kontrola','Jiné'],floors:['Suterén','Přízemí','1. patro','2. patro','3. patro','4. patro','5. patro','Podkroví'],meterTypes:['Vodoměr – studená voda','Vodoměr – teplá voda','Vodoměr – společný','Plynoměr','Elektroměr','Měřič tepla','Jiné měřidlo']};
 const F={property:[['name','Název','text',1],['type','Typ','cat:propertyTypes'],['street','Ulice','text'],['city','Obec','text'],['postalCode','PSČ','text'],['acquisitionDate','Datum nabytí','date'],['owner','Vlastník / spoluvlastník','text'],['note','Poznámka','textarea']],unit:[['name','Označení jednotky','text',1],['type','Typ','cat:unitTypes'],['floor','Podlaží','cat:floors'],['layout','Dispozice bytu','cat:unitLayouts'],['area','Plocha m²','number'],['status','Stav','cat:unitStatuses'],['usualRent','Obvyklé nájemné','number'],['note','Poznámka','textarea']],lease:[['tenantFirstName','Jméno hlavního nájemníka','text',1],['tenantLastName','Příjmení hlavního nájemníka','text',1],['tenantPhone','Telefon nájemníka','tel'],['tenantEmail','E-mail nájemníka','email'],['tenantRole','Role v nájmu','cat:roles'],['startDate','Začátek nájmu','date',1],['endDate','Konec nájmu','date'],['signatureDate','Datum podpisu','date'],['dueDay','Den splatnosti v měsíci','positiveInt'],['rentAmount','Nájemné','number'],['servicesAmount','Zálohy na služby','number'],['depositRequired','Kauce','number'],['status','Stav','cat:leaseStatuses'],['note','Poznámka','textarea']],person:[['firstName','Jméno','text',1],['lastName','Příjmení','text',1],['birthDate','Datum narození','date'],['role','Role v nájmu','cat:roles'],['phone','Telefon','tel'],['email','E-mail','email'],['address','Adresa','text'],['note','Poznámka','textarea']],deadline:[['name','Název termínu','text',1],['type','Typ','cat:deadlineTypes'],['date','Datum','date',1],['status','Stav','select:Plánovaný|Splněný|Zrušený'],['note','Poznámka','textarea']]};
 function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,DB_VERSION);r.onupgradeneeded=e=>{let d=r.result,t=r.transaction,m=(n,idx=[],opt={keyPath:'id',autoIncrement:true})=>{let s=d.objectStoreNames.contains(n)?t.objectStore(n):d.createObjectStore(n,opt);idx.forEach(i=>{if(!s.indexNames.contains(i))s.createIndex(i,i)});return s};m('properties');m('units',['propertyId']);m('people');m('leases',['propertyId','unitId','status']);m('leaseTenants',['leaseId','personId']);m('deadlines',['date']);m('monthlyPayments',['leaseId','dueDate','status','periodKey','reminderStatus']);m('paymentReminders',['monthlyPaymentId','leaseId','reminderDate','status']);m('settlements',['leaseId','periodFrom','periodTo','status','resultType']);m('settlementItems',['settlementId','serviceType']);m('propertyServices',['propertyId','serviceType']);m('leaseServiceSettings',['leaseId','serviceType']);m('leaseOccupants',['leaseId','personId']);m('meters',['propertyId','unitId','meterType']);m('meterReadings',['meterId','unitId','leaseId','readingDate']);m('propertySettlements',['propertyId','status']);m('serviceInvoices',['settlementId','propertyId','serviceType','periodFrom','periodTo']);m('invoiceLeaseParticipants',['invoiceId','leaseId','unitId']);m('invoiceFiles',['invoiceId','settlementId']);m('settings',[],{keyPath:'key'});if(e.oldVersion<2)t.objectStore('settings').put({key:'migrationPending',value:true})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}const os=(n,m='readonly')=>db.transaction(n,m).objectStore(n),all=n=>new Promise(o=>{let r=os(n).getAll();r.onsuccess=()=>o(r.result)}),get=(n,id)=>new Promise(o=>{let r=os(n).get(Number(id));r.onsuccess=()=>o(r.result)}),put=(n,v)=>new Promise(o=>{let r=os(n,'readwrite').put(v);r.onsuccess=()=>o(r.result)}),del=(n,id)=>new Promise(o=>{let r=os(n,'readwrite').delete(+id);r.onsuccess=o});async function setting(k,v){if(arguments.length>1)return put('settings',{key:k,value:v});return new Promise(o=>{let r=os('settings').get(k);r.onsuccess=()=>o(r.result?.value)})}function setHeader(title='Přehled'){let el=$('#path');if(el)el.textContent=title}function show(id){let titles={overview:'Přehled',properties:'Nemovitosti',deadlines:'Termíny',service:'Servis'};if(titles[id])setHeader(titles[id]);$$('.view').forEach(x=>x.classList.remove('active'));$('#'+id).classList.add('active');$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.go===id||['property','unit','lease'].includes(id)&&x.dataset.go==='properties'));scrollTo(0,0)}function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2400)}async function migrate(){if(!await setting('migrationPending'))return;for(let l of await all('leases')){if(l.tenantId&&!l.primaryTenantId){l.primaryTenantId=l.tenantId;l.startDate=l.startDate||l.start;l.endDate=l.endDate||l.end;l.rentAmount=l.rentAmount||l.rent;await put('leases',l);await put('leaseTenants',{leaseId:l.id,personId:l.tenantId,role:'Hlavní nájemník'})}}await setting('migrationPending',false)}
@@ -1632,3 +1632,100 @@ openSettlement=async function(id=null){
     const warning=document.createElement('p');warning.className='lease-breakdown-warning1102';warning.textContent='Rozpis služeb se nepodařilo načíst. Uložené údaje nebyly změněny.';box.append(warning);
   }
 };
+
+
+/* v1.10.4: bulk operations only for explicitly selected monthly payments of one lease. */
+const bulk104={lease:null,active:false,ids:new Set()};
+const renderPaymentsBase104=renderPayments;
+renderPayments=async function(lease){
+  if(bulk104.lease!==String(lease.id)){bulk104.lease=String(lease.id);bulk104.active=false;bulk104.ids.clear()}
+  await renderPaymentsBase104(lease);
+  const list=$('#paymentList'),tools=$('#bulkTools104'),toggle=$('#bulkToggle104');
+  if(!list||!tools)return;
+  const rows=[...list.querySelectorAll('.payment-row[data-payment]')];
+  const available=new Set(rows.map(r=>String(r.dataset.payment)));
+  for(const id of bulk104.ids)if(!available.has(id))bulk104.ids.delete(id);
+  tools.hidden=!bulk104.active;toggle.textContent=bulk104.active?'Ukončit výběr':'Vybrat předpisy';
+  for(const row of rows){
+    row.classList.toggle('bulk-selecting104',bulk104.active);
+    if(!bulk104.active)continue;
+    const id=String(row.dataset.payment),label=document.createElement('label');label.className='bulk-choice104';
+    const input=document.createElement('input');input.type='checkbox';input.className='bulk-check104';input.value=id;input.checked=bulk104.ids.has(id);input.setAttribute('aria-label','Vybrat předpis '+(row.querySelector('h3')?.textContent||id));
+    label.append(input);row.prepend(label);row.classList.toggle('bulk-chosen104',input.checked);
+  }
+  bulkSync104();
+};
+function bulkSync104(){
+ const count=bulk104.ids.size,el=$('#bulkCount104');if(el)el.textContent='Vybráno: '+count;
+ for(const id of ['bulkEdit104','bulkPay104']){let b=$('#'+id);if(b)b.disabled=!count}
+}
+function bulkExit104(){bulk104.active=false;bulk104.ids.clear();const list=$('#paymentList');if(list){for(const row of list.querySelectorAll('.payment-row')){row.classList.remove('bulk-selecting104','bulk-chosen104');row.querySelector('.bulk-choice104')?.remove()}}$('#bulkTools104').hidden=true;$('#bulkToggle104').textContent='Vybrat předpisy';bulkSync104()}
+async function bulkOpen104(kind){
+ if(!bulk104.ids.size||!S.l||bulk104.lease!==String(S.l))return;
+ const form=$('#bulkForm104');form.reset();form.elements.kind.value=kind;
+ $('#bulkTitle104').textContent=kind==='edit'?'Hromadná úprava předpisů':'Hromadné označení úhrad';
+ $('#bulkEditFields104').hidden=kind!=='edit';$('#bulkPayFields104').hidden=kind!=='pay';
+ form.elements.paidDate.value=today();
+ $('#bulkSelected104').textContent='Vybrané předpisy: '+bulk104.ids.size;
+ $('#bulkDialog104').showModal();
+}
+function bulkMoney104(value){
+ if(!/^\d+(?:[.,]\d{1,2})?$/.test(value.trim()))throw Error('Zadej platnou nezápornou částku, maximálně na dvě desetinná místa.');
+ const n=Number(value.replace(',','.'));if(!Number.isSafeInteger(Math.round(n*100))||n>1e10)throw Error('Částka je příliš vysoká.');return Math.round(n*100);
+}
+async function bulkSave104(e){
+ e.preventDefault();const form=e.currentTarget,kind=form.elements.kind.value,ids=[...bulk104.ids];
+ if(!ids.length||!S.l||bulk104.lease!==String(S.l))return;
+ const changes={};let payChoice='';
+ try{
+ if(kind==='edit'){
+  if(form.elements.useRent.checked)changes.rentPrescribedCents=bulkMoney104(form.elements.rent.value);
+  if(form.elements.useServices.checked)changes.servicesPrescribedCents=bulkMoney104(form.elements.services.value);
+  if(form.elements.useDue.checked){const d=form.elements.dueDate.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||Number.isNaN(Date.parse(d)))throw Error('Vyber platné datum splatnosti.');changes.dueDate=d}
+  if(!Object.keys(changes).length)throw Error('Označ alespoň jedno pole, které chceš změnit.');
+ }else{
+  payChoice=form.elements.payChoice.value;
+  if(!['rent','services','both'].includes(payChoice))throw Error('Vyber, co označit jako zaplacené.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(form.elements.paidDate.value))throw Error('Vyber datum úhrady.');
+ }
+ const records=await all('monthlyPayments');const chosen=ids.map(id=>records.find(x=>String(x.id)===id&&String(x.leaseId)===String(S.l)));
+ if(chosen.some(x=>!x))throw Error('Některý předpis už neexistuje nebo nepatří k tomuto nájmu.');
+ const overlaps=kind==='pay'?chosen.filter(x=>(payChoice!=='services'&&(Number(x.rentPaidCents)||0)>0)||(payChoice!=='rent'&&(Number(x.servicesPaidCents)||0)>0)):[];
+ let message='Upravit '+ids.length+' vybraných předpisů?';
+ if(kind==='pay')message='Označit úhrady u '+ids.length+' vybraných předpisů?'+(overlaps.length?'\nPOZOR: '+overlaps.length+' předpisů již obsahuje úhradu ve vybrané kategorii. Potvrzením bude tato částka nahrazena předepsanou částkou.':'');
+ if(kind==='edit'&&chosen.some(x=>Number(x.paidCents)>0))message+='\nNěkteré předpisy mají již evidované úhrady. Zaplacené částky se nezmění.';
+ if(!confirm(message))return;
+ const now=new Date().toISOString(),updated=chosen.map(old=>{
+  const x={...old};
+  if(kind==='edit'){
+   Object.assign(x,changes);
+   x.totalPrescribedCents=(Number(x.rentPrescribedCents)||0)+(Number(x.servicesPrescribedCents)||0)+(Number(x.otherPrescribedCents)||0);
+   if(changes.dueDate)x.dueDaySnapshot=Number(changes.dueDate.slice(-2));
+  }else{
+   if(payChoice!=='services')x.rentPaidCents=Number(x.rentPrescribedCents)||0;
+   if(payChoice!=='rent')x.servicesPaidCents=Number(x.servicesPrescribedCents)||0;
+   x.paidCents=(Number(x.rentPaidCents)||0)+(Number(x.servicesPaidCents)||0);
+   x.paidDate=form.elements.paidDate.value;
+  }
+  x.status=paymentStatus(x);x.updatedAt=now;return x;
+ });
+ // One IndexedDB transaction: all selected records commit together, or none.
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction('monthlyPayments','readwrite'),store=tx.objectStore('monthlyPayments');
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('Zápis se nezdařil'));tx.onabort=()=>reject(tx.error||Error('Zápis byl zrušen'));
+  for(const x of updated)store.put(x);
+ });
+ $('#bulkDialog104').close();bulkExit104();toast('Upraveno předpisů: '+updated.length);
+ const lease=await get('leases',S.l);if(lease)await renderPayments(lease);
+ }catch(error){alert(error.message||'Hromadná operace se nezdařila.');console.error('Hromadné předpisy:',error)}
+}
+$('#bulkToggle104').addEventListener('click',()=>{if(!S.l)return;if(bulk104.lease!==String(S.l)){bulk104.lease=String(S.l);bulk104.ids.clear()}if(bulk104.active){bulkExit104()}else{bulk104.active=true;$('#bulkTools104').hidden=false;for(const row of $('#paymentList').querySelectorAll('.payment-row[data-payment]')){row.classList.add('bulk-selecting104');const label=document.createElement('label');label.className='bulk-choice104';const input=document.createElement('input');input.type='checkbox';input.className='bulk-check104';input.value=row.dataset.payment;input.setAttribute('aria-label','Vybrat předpis '+(row.querySelector('h3')?.textContent||''));label.append(input);row.prepend(label)}$('#bulkToggle104').textContent='Ukončit výběr';bulkSync104()}});
+$('#bulkAll104').addEventListener('click',()=>{for(const input of $$('.bulk-check104')){input.checked=true;bulk104.ids.add(input.value);input.closest('.payment-row').classList.add('bulk-chosen104')}bulkSync104()});
+$('#bulkNone104').addEventListener('click',()=>{bulk104.ids.clear();for(const input of $$('.bulk-check104')){input.checked=false;input.closest('.payment-row').classList.remove('bulk-chosen104')}bulkSync104()});
+$('#bulkEdit104').addEventListener('click',()=>bulkOpen104('edit'));
+$('#bulkPay104').addEventListener('click',()=>bulkOpen104('pay'));
+$('#bulkForm104').addEventListener('submit',bulkSave104);
+$('#bulkCancel104').addEventListener('click',()=>$('#bulkDialog104').close());
+$('#bulkDialog104').addEventListener('close',()=>{});
+document.addEventListener('change',e=>{if(!e.target.matches('.bulk-check104'))return;const input=e.target;if(input.checked)bulk104.ids.add(input.value);else bulk104.ids.delete(input.value);input.closest('.payment-row')?.classList.toggle('bulk-chosen104',input.checked);bulkSync104()},true);
+document.addEventListener('click',e=>{if(!bulk104.active)return;const row=e.target.closest('.payment-row[data-payment]');if(!row||!row.closest('#paymentList'))return;if(e.target.matches('input.bulk-check104')){e.stopImmediatePropagation();return}e.preventDefault();e.stopImmediatePropagation();const input=row.querySelector('input.bulk-check104');if(input){input.checked=!input.checked;input.dispatchEvent(new Event('change',{bubbles:true}))}},true);

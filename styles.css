@@ -247,3 +247,18 @@ body.dark .picker-quick190 button{background:#153f29;color:#a8e7bf;border-color:
 body.dark .lease-breakdown-warning1102{background:#40321b;color:#ffe2a6;border-color:#b99145}
 
 /* v1.10.3: oprava inicializace JavaScriptu; vizuální pravidla zůstávají beze změny. */
+
+/* v1.10.4: monthly payment selection and bulk dialogs */
+.bulk-toolbar104{margin:12px 0;display:grid;gap:9px}.bulk-toolbar104 [hidden],#bulkDialog104 [hidden]{display:none!important}
+#bulkTools104{padding:12px;border:1px solid var(--l);border-radius:12px;background:var(--c);color:var(--t)}
+.bulk-actions104{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bulk-actions104 button{min-height:42px}
+.bulk-actions104 button:disabled{opacity:.45;cursor:not-allowed}
+.payment-row.bulk-selecting104{cursor:pointer;position:relative;padding-left:54px}.payment-row.bulk-chosen104{outline:2px solid #2587e8;outline-offset:-2px}
+.bulk-choice104{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;min-width:34px;min-height:44px;z-index:1}
+.bulk-check104{width:23px;height:23px;accent-color:#1376da;cursor:pointer}
+#bulkDialog104{width:min(540px,calc(100vw - 24px));max-height:88vh;overflow:auto;color:var(--t);background:var(--c)}
+#bulkForm104{display:grid;gap:14px}#bulkForm104 .bulk-field104{display:grid;gap:7px;margin:14px 0}
+#bulkForm104 input:not([type=checkbox]),#bulkForm104 select{width:100%;max-width:100%;min-height:42px;box-sizing:border-box}
+#bulkForm104 label{display:block;font-weight:600}#bulkForm104 label input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#bulkPayFields104{display:grid;gap:14px}#bulkForm104 .actions{flex-wrap:wrap}
+@media(max-width:430px){.bulk-actions104 button{flex:1 1 145px}.payment-row.bulk-selecting104{padding-left:48px}}
