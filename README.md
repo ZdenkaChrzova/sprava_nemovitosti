@@ -1,3 +1,3 @@
-####### Správa nemovitostí 1.9.1
+####### Správa nemovitostí 1.9.2
 
-Přehlednější rozložení formuláře faktury bez změny vytěžování.
+Opravené skutečné přeskupení formuláře faktury.
