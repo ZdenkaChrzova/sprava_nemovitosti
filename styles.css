@@ -231,7 +231,6 @@ body.dark .picker-quick190 button{background:#153f29;color:#a8e7bf;border-color:
  #settlementDetail150>.actions [data-settlement150-close]{grid-column:1/-1}
 }
 
-/* v1.9.4: smazani pravidla ve spodni liste */
-.actions176>#featureRuleDelete194{grid-column:1;justify-self:start;margin:0}
-.actions176>#featureDelete176:not(.hidden)+#featureRuleDelete194{display:none!important}
-@media(max-width:430px){.actions176>#featureRuleDelete194{padding:8px 7px!important;font-size:11px!important}}
+/* v1.9.6 */
+.actions176>#featureRuleDelete196{grid-column:1;justify-self:start;margin:0}
+.actions176>#featureDelete176:not(.hidden)+#featureRuleDelete196{display:none!important}

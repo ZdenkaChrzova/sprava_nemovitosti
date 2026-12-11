@@ -1,3 +1,3 @@
-####### Správa nemovitostí 1.9.5
+####### Správa nemovitostí 1.9.6
 
-Oprava zachování otevřené nemovitosti v Servisu.
+Skrytí starých služeb a oprava stavu Servisu.

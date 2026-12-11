@@ -1,6 +1,7 @@
 ## Historie verzí
 
-### 1.9.5
-- Po uložení nebo smazání pravidla se znovu otevře hlavní sekce pravidel.
-- Současně zůstane otevřená konkrétní nemovitost a obrazovka se k ní vrátí.
-- Ostatní části verze 1.9.4 zůstávají beze změny.
+### 1.9.6
+- Skrytí chimney a antenna bez mazání dat.
+- Jednorázové otevření nemovitosti po práci s pravidlem.
+- Běžný návrat ponechá pravidla sbalená.
+- Výchozí služby nové nemovitosti.
