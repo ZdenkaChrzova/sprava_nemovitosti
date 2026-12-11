@@ -234,3 +234,6 @@ body.dark .picker-quick190 button{background:#153f29;color:#a8e7bf;border-color:
 /* v1.9.6 */
 .actions176>#featureRuleDelete196{grid-column:1;justify-self:start;margin:0}
 .actions176>#featureDelete176:not(.hidden)+#featureRuleDelete196{display:none!important}
+
+/* v1.10.0 */
+.lease-settlement-actions110{margin:14px 0}.lease-settlement-actions110 button{width:100%;min-height:46px;background:#137a42}.lease-summary110{margin-top:16px;padding-top:14px;border-top:2px solid #b8d5f7}.lease-result110{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:11px;border:1px solid #b8d5f7;border-radius:10px;background:#fff;margin-top:8px}.lease-result110 div{display:flex;flex-direction:column}.lease-result110 small{color:#607086}.lease-result110 span{text-align:right;font-size:12px}.lease-check110{display:grid;gap:5px;margin-top:12px;padding:12px;border-radius:10px;background:#e2f1ff}.lease-check110 span{display:flex;justify-content:space-between;gap:12px}body.dark .lease-result110{background:#1d2a3d;border-color:#425f8c}body.dark .lease-result110 small{color:#c8d6ea}body.dark .lease-check110{background:#102a47}@media(max-width:620px){.lease-result110{grid-template-columns:1fr}.lease-result110 span{text-align:left}.lease-result110 strong{justify-self:start}}

@@ -1,3 +1,3 @@
-####### Správa nemovitostí 1.9.7
+####### Správa nemovitostí 1.10.0
 
-Oprava označení měsíční platby jako zaplacené.
+Vyúčtování jednotlivých nájmů.

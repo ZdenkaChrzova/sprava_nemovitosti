@@ -1,5 +1,14 @@
 ### Historie verzí
 
+#### 1.10.0
+- Vytvoření vyúčtování jednotlivých nájmů.
+- Načtení zaplacených záloh na služby.
+- Výpočet přeplatků a nedoplatků.
+- Kontrola přenesených nákladů a ochrana proti duplicitám.
+- Jediné tlačítko přepočtu.
+
+### Historie verzí
+
 #### 1.9.7
 - Opraveno tlačítko Označit jako zaplaceno.
 - Viditelná a ukládaná pole zaplaceného nájemného a služeb se synchronizují.
