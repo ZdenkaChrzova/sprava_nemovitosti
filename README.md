@@ -1,3 +1,3 @@
-##### Správa nemovitostí 1.8.10
+##### Správa nemovitostí 1.8.11
 
-Přesnější obecné párování údajů při vytěžování faktur.
+Bezpečné rozpoznání čísla faktury bez falešných textových hodnot.
