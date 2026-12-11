@@ -1,12 +1,12 @@
-const VERSION='1.8.12',DB_VERSION=6,DB='spravaNemovitostiDB';let db,S={p:null,u:null,l:null,form:null};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],E=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),today=()=>new Date().toISOString().slice(0,10),fmt=v=>{if(!v)return'—';let[y,m,d]=v.split('-');return`${d}.${m}.${y}`},cash=v=>v?Number(v).toLocaleString('cs-CZ')+' Kč':'—',uid=()=>crypto.randomUUID?.()||Date.now()+'';
+const VERSION='1.9.0',DB_VERSION=7,DB='spravaNemovitostiDB';let db,S={p:null,u:null,l:null,form:null};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],E=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),today=()=>new Date().toISOString().slice(0,10),fmt=v=>{if(!v)return'—';let[y,m,d]=v.split('-');return`${d}.${m}.${y}`},cash=v=>v?Number(v).toLocaleString('cs-CZ')+' Kč':'—',uid=()=>crypto.randomUUID?.()||Date.now()+'';
 const C={propertyTypes:['Bytový dům','Rodinný dům','Samostatný byt','Jiná'],unitTypes:['Byt','Nebytový prostor','Garáž','Parkovací stání','Jiná'],unitLayouts:['1+kk','1+1','2+kk','2+1','3+kk','3+1','4+kk','4+1','Jiná'],unitStatuses:['Volná','Obsazená','Rezervovaná','Připravuje se'],leaseStatuses:['Připravovaný','Budoucí','Aktivní','Končící','Ukončený','Zrušený','Archivovaný'],roles:['Hlavní nájemník','Společný nájemník','Další uživatel','Ručitel'],deadlineTypes:['Konec smlouvy','Revize','Vyúčtování','Pojištění','Kontrola','Jiné'],floors:['Suterén','Přízemí','1. patro','2. patro','3. patro','4. patro','5. patro','Podkroví'],meterTypes:['Vodoměr – studená voda','Vodoměr – teplá voda','Vodoměr – společný','Plynoměr','Elektroměr','Měřič tepla','Jiné měřidlo']};
 const F={property:[['name','Název','text',1],['type','Typ','cat:propertyTypes'],['street','Ulice','text'],['city','Obec','text'],['postalCode','PSČ','text'],['acquisitionDate','Datum nabytí','date'],['owner','Vlastník / spoluvlastník','text'],['note','Poznámka','textarea']],unit:[['name','Označení jednotky','text',1],['type','Typ','cat:unitTypes'],['floor','Podlaží','cat:floors'],['layout','Dispozice bytu','cat:unitLayouts'],['area','Plocha m²','number'],['status','Stav','cat:unitStatuses'],['usualRent','Obvyklé nájemné','number'],['note','Poznámka','textarea']],lease:[['tenantFirstName','Jméno hlavního nájemníka','text',1],['tenantLastName','Příjmení hlavního nájemníka','text',1],['tenantPhone','Telefon nájemníka','tel'],['tenantEmail','E-mail nájemníka','email'],['tenantRole','Role v nájmu','cat:roles'],['startDate','Začátek nájmu','date',1],['endDate','Konec nájmu','date'],['signatureDate','Datum podpisu','date'],['dueDay','Den splatnosti v měsíci','positiveInt'],['rentAmount','Nájemné','number'],['servicesAmount','Zálohy na služby','number'],['depositRequired','Kauce','number'],['status','Stav','cat:leaseStatuses'],['note','Poznámka','textarea']],person:[['firstName','Jméno','text',1],['lastName','Příjmení','text',1],['birthDate','Datum narození','date'],['role','Role v nájmu','cat:roles'],['phone','Telefon','tel'],['email','E-mail','email'],['address','Adresa','text'],['note','Poznámka','textarea']],deadline:[['name','Název termínu','text',1],['type','Typ','cat:deadlineTypes'],['date','Datum','date',1],['status','Stav','select:Plánovaný|Splněný|Zrušený'],['note','Poznámka','textarea']]};
-function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,DB_VERSION);r.onupgradeneeded=e=>{let d=r.result,t=r.transaction,m=(n,idx=[],opt={keyPath:'id',autoIncrement:true})=>{let s=d.objectStoreNames.contains(n)?t.objectStore(n):d.createObjectStore(n,opt);idx.forEach(i=>{if(!s.indexNames.contains(i))s.createIndex(i,i)});return s};m('properties');m('units',['propertyId']);m('people');m('leases',['propertyId','unitId','status']);m('leaseTenants',['leaseId','personId']);m('deadlines',['date']);m('monthlyPayments',['leaseId','dueDate','status','periodKey','reminderStatus']);m('paymentReminders',['monthlyPaymentId','leaseId','reminderDate','status']);m('settlements',['leaseId','periodFrom','periodTo','status','resultType']);m('settlementItems',['settlementId','serviceType']);m('propertyServices',['propertyId','serviceType']);m('leaseServiceSettings',['leaseId','serviceType']);m('leaseOccupants',['leaseId','personId']);m('meters',['propertyId','unitId','meterType']);m('meterReadings',['meterId','unitId','leaseId','readingDate']);m('propertySettlements',['propertyId','status']);m('serviceInvoices',['settlementId','propertyId','serviceType','periodFrom','periodTo']);m('invoiceLeaseParticipants',['invoiceId','leaseId','unitId']);m('settings',[],{keyPath:'key'});if(e.oldVersion<2)t.objectStore('settings').put({key:'migrationPending',value:true})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}const os=(n,m='readonly')=>db.transaction(n,m).objectStore(n),all=n=>new Promise(o=>{let r=os(n).getAll();r.onsuccess=()=>o(r.result)}),get=(n,id)=>new Promise(o=>{let r=os(n).get(Number(id));r.onsuccess=()=>o(r.result)}),put=(n,v)=>new Promise(o=>{let r=os(n,'readwrite').put(v);r.onsuccess=()=>o(r.result)}),del=(n,id)=>new Promise(o=>{let r=os(n,'readwrite').delete(+id);r.onsuccess=o});async function setting(k,v){if(arguments.length>1)return put('settings',{key:k,value:v});return new Promise(o=>{let r=os('settings').get(k);r.onsuccess=()=>o(r.result?.value)})}function setHeader(title='Přehled'){let el=$('#path');if(el)el.textContent=title}function show(id){let titles={overview:'Přehled',properties:'Nemovitosti',deadlines:'Termíny',service:'Servis'};if(titles[id])setHeader(titles[id]);$$('.view').forEach(x=>x.classList.remove('active'));$('#'+id).classList.add('active');$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.go===id||['property','unit','lease'].includes(id)&&x.dataset.go==='properties'));scrollTo(0,0)}function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2000)}async function migrate(){if(!await setting('migrationPending'))return;for(let l of await all('leases')){if(l.tenantId&&!l.primaryTenantId){l.primaryTenantId=l.tenantId;l.startDate=l.startDate||l.start;l.endDate=l.endDate||l.end;l.rentAmount=l.rentAmount||l.rent;await put('leases',l);await put('leaseTenants',{leaseId:l.id,personId:l.tenantId,role:'Hlavní nájemník'})}}await setting('migrationPending',false)}
+function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,DB_VERSION);r.onupgradeneeded=e=>{let d=r.result,t=r.transaction,m=(n,idx=[],opt={keyPath:'id',autoIncrement:true})=>{let s=d.objectStoreNames.contains(n)?t.objectStore(n):d.createObjectStore(n,opt);idx.forEach(i=>{if(!s.indexNames.contains(i))s.createIndex(i,i)});return s};m('properties');m('units',['propertyId']);m('people');m('leases',['propertyId','unitId','status']);m('leaseTenants',['leaseId','personId']);m('deadlines',['date']);m('monthlyPayments',['leaseId','dueDate','status','periodKey','reminderStatus']);m('paymentReminders',['monthlyPaymentId','leaseId','reminderDate','status']);m('settlements',['leaseId','periodFrom','periodTo','status','resultType']);m('settlementItems',['settlementId','serviceType']);m('propertyServices',['propertyId','serviceType']);m('leaseServiceSettings',['leaseId','serviceType']);m('leaseOccupants',['leaseId','personId']);m('meters',['propertyId','unitId','meterType']);m('meterReadings',['meterId','unitId','leaseId','readingDate']);m('propertySettlements',['propertyId','status']);m('serviceInvoices',['settlementId','propertyId','serviceType','periodFrom','periodTo']);m('invoiceLeaseParticipants',['invoiceId','leaseId','unitId']);m('invoiceFiles',['invoiceId','settlementId']);m('settings',[],{keyPath:'key'});if(e.oldVersion<2)t.objectStore('settings').put({key:'migrationPending',value:true})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}const os=(n,m='readonly')=>db.transaction(n,m).objectStore(n),all=n=>new Promise(o=>{let r=os(n).getAll();r.onsuccess=()=>o(r.result)}),get=(n,id)=>new Promise(o=>{let r=os(n).get(Number(id));r.onsuccess=()=>o(r.result)}),put=(n,v)=>new Promise(o=>{let r=os(n,'readwrite').put(v);r.onsuccess=()=>o(r.result)}),del=(n,id)=>new Promise(o=>{let r=os(n,'readwrite').delete(+id);r.onsuccess=o});async function setting(k,v){if(arguments.length>1)return put('settings',{key:k,value:v});return new Promise(o=>{let r=os('settings').get(k);r.onsuccess=()=>o(r.result?.value)})}function setHeader(title='Přehled'){let el=$('#path');if(el)el.textContent=title}function show(id){let titles={overview:'Přehled',properties:'Nemovitosti',deadlines:'Termíny',service:'Servis'};if(titles[id])setHeader(titles[id]);$$('.view').forEach(x=>x.classList.remove('active'));$('#'+id).classList.add('active');$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.go===id||['property','unit','lease'].includes(id)&&x.dataset.go==='properties'));scrollTo(0,0)}function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2400)}async function migrate(){if(!await setting('migrationPending'))return;for(let l of await all('leases')){if(l.tenantId&&!l.primaryTenantId){l.primaryTenantId=l.tenantId;l.startDate=l.startDate||l.start;l.endDate=l.endDate||l.end;l.rentAmount=l.rentAmount||l.rent;await put('leases',l);await put('leaseTenants',{leaseId:l.id,personId:l.tenantId,role:'Hlavní nájemník'})}}await setting('migrationPending',false)}
 function personKey(p){return `${(p?.firstName||'').trim().toLocaleLowerCase('cs-CZ')}|${(p?.lastName||'').trim().toLocaleLowerCase('cs-CZ')}|${(p?.email||'').trim().toLocaleLowerCase('cs-CZ')}|${(p?.phone||'').replace(/\s+/g,'')}`}
 function validLeasePeople(leaseId,links,people){let seen=new Set(),out=[];for(const link of links.filter(x=>Number(x.leaseId)===Number(leaseId))){let p=people.find(y=>Number(y.id)===Number(link.personId));if(!p)continue;let key=personKey(p)||`id:${p.id}`;if(seen.has(key))continue;seen.add(key);out.push({link,person:p})}return out}
 function activeUniqueTenants(leases,links,people){let activeIds=new Set(leases.filter(l=>l.status==='Aktivní').map(l=>Number(l.id))),seen=new Set(),rows=[];for(const link of links.filter(x=>activeIds.has(Number(x.leaseId)))){let p=people.find(y=>Number(y.id)===Number(link.personId));if(!p)continue;let key=personKey(p)||`id:${p.id}`;if(seen.has(key))continue;seen.add(key);rows.push(p)}return rows}
 
-async function migrateSettlementInclusions153(){if(await setting('settlementInclusionsMigrated153'))return 0;let rows=await all('leaseOccupants'),changed=0;for(const x of rows){let legacy=x.includedInWater!==false;if(typeof x.includedInSettlement!=='boolean')x.includedInSettlement=legacy;if(!x.serviceInclusions||typeof x.serviceInclusions!=='object')x.serviceInclusions={water:legacy};else if(typeof x.serviceInclusions.water!=='boolean')x.serviceInclusions.water=legacy;delete x.includedInWater;x.updatedAt=new Date().toISOString();await put('leaseOccupants',x);changed++}await setting('settlementInclusionsMigrated153',true);return changed}function occupantIncluded153(x,serviceType){if(x.includedInSettlement===false)return false;let commonTypes=['commonLighting','cleaning','elevator','waste','septic','commonHeating','otherCommon'],key=commonTypes.includes(serviceType)?'common':serviceType;if(x.serviceInclusions&&typeof x.serviceInclusions[key]==='boolean')return x.serviceInclusions[key];return key==='water'?x.includedInSettlement!==false:false}function inclusionFields153(x){let si=x.serviceInclusions||{};return field150('includedInSettlement','Osoba je rozhodná pro rozúčtování','checkbox',x.includedInSettlement!==false)+`<p class="inclusion-help1515">Hlavní nastavení. Po vypnutí se osoba nezapočítá do žádné služby.</p><div class="inclusion-subhead1515">Započítat osobu do:</div>`+field150('serviceWater','Voda a stočné','checkbox',si.water===true)+field150('serviceHeating','Vytápění jednotky podle osob','checkbox',si.heating===true)+field150('serviceCommon','Všechny společné služby podle počtu osob','checkbox',si.common===true)}async function repairLeaseTenantLinks(){let links=await all('leaseTenants'),people=await all('people'),occupants=await all('leaseOccupants'),repaired=0;for(const o of occupants.filter(x=>x.displayName&&!x.personId)){let key=String(o.displayName).trim().toLocaleLowerCase('cs-CZ'),pe=people.find(p=>[p.firstName,p.lastName].filter(Boolean).join(' ').trim().toLocaleLowerCase('cs-CZ')===key);if(!pe){let parts=String(o.displayName).trim().split(/\s+/),lastName=parts.length>1?parts.pop():'',firstName=parts.join(' ');let personId=await put('people',{uuid:uid(),firstName,lastName,birthDate:'',role:'Společný nájemník',phone:'',email:'',address:'',note:'Obnoveno z evidence osob pro rozúčtování.',status:'Aktivní'});pe=await get('people',personId);people.push(pe);repaired++}o.personId=pe.id;o.updatedAt=new Date().toISOString();await put('leaseOccupants',o);if(!links.some(x=>Number(x.leaseId)===Number(o.leaseId)&&Number(x.personId)===Number(pe.id))){let id=await put('leaseTenants',{leaseId:o.leaseId,personId:pe.id,role:pe.role||'Společný nájemník'});links.push({id,leaseId:o.leaseId,personId:pe.id,role:pe.role||'Společný nájemník'});repaired++}}for(const link of links){if(people.some(p=>Number(p.id)===Number(link.personId)))continue;let o=occupants.find(x=>Number(x.leaseId)===Number(link.leaseId)&&x.displayName);if(!o)continue;let parts=String(o.displayName).trim().split(/\s+/),lastName=parts.length>1?parts.pop():'',firstName=parts.join(' '),personId=await put('people',{uuid:uid(),firstName,lastName,birthDate:'',role:link.role||'Společný nájemník',phone:'',email:'',address:'',note:'Obnoveno z vazby nájmu.',status:'Aktivní'});link.personId=personId;await put('leaseTenants',link);o.personId=personId;await put('leaseOccupants',o);people.push(await get('people',personId));repaired++}return repaired}  
+async function migrateSettlementInclusions153(){if(await setting('settlementInclusionsMigrated153'))return 0;let rows=await all('leaseOccupants'),changed=0;for(const x of rows){let legacy=x.includedInWater!==false;if(typeof x.includedInSettlement!=='boolean')x.includedInSettlement=legacy;if(!x.serviceInclusions||typeof x.serviceInclusions!=='object')x.serviceInclusions={water:legacy};else if(typeof x.serviceInclusions.water!=='boolean')x.serviceInclusions.water=legacy;delete x.includedInWater;x.updatedAt=new Date().toISOString();await put('leaseOccupants',x);changed++}await setting('settlementInclusionsMigrated153',true);return changed}function occupantIncluded153(x,serviceType){if(x.includedInSettlement===false)return false;let commonTypes=['commonLighting','cleaning','elevator','waste','septic','commonHeating','otherCommon'],key=commonTypes.includes(serviceType)?'common':serviceType;if(x.serviceInclusions&&typeof x.serviceInclusions[key]==='boolean')return x.serviceInclusions[key];return key==='water'?x.includedInSettlement!==false:false}function inclusionFields153(x){let si=x.serviceInclusions||{};return field150('includedInSettlement','Osoba je rozhodná pro rozúčtování','checkbox',x.includedInSettlement!==false)+`<p class="inclusion-help1515">Hlavní nastavení. Po vypnutí se osoba nezapočítá do žádné služby.</p><div class="inclusion-subhead1515">Započítat osobu do:</div>`+field150('serviceWater','Voda a stočné','checkbox',si.water===true)+field150('serviceHeating','Vytápění jednotky podle osob','checkbox',si.heating===true)+field150('serviceCommon','Všechny společné služby podle počtu osob','checkbox',si.common===true)}async function repairLeaseTenantLinks(){let links=await all('leaseTenants'),people=await all('people'),occupants=await all('leaseOccupants'),repaired=0;for(const o of occupants.filter(x=>x.displayName&&!x.personId)){let key=String(o.displayName).trim().toLocaleLowerCase('cs-CZ'),pe=people.find(p=>[p.firstName,p.lastName].filter(Boolean).join(' ').trim().toLocaleLowerCase('cs-CZ')===key);if(!pe){let parts=String(o.displayName).trim().split(/\s+/),lastName=parts.length>1?parts.pop():'',firstName=parts.join(' ');let personId=await put('people',{uuid:uid(),firstName,lastName,birthDate:'',role:'Společný nájemník',phone:'',email:'',address:'',note:'Obnoveno z evidence osob pro rozúčtování.',status:'Aktivní'});pe=await get('people',personId);people.push(pe);repaired++}o.personId=pe.id;o.updatedAt=new Date().toISOString();await put('leaseOccupants',o);if(!links.some(x=>Number(x.leaseId)===Number(o.leaseId)&&Number(x.personId)===Number(pe.id))){let id=await put('leaseTenants',{leaseId:o.leaseId,personId:pe.id,role:pe.role||'Společný nájemník'});links.push({id,leaseId:o.leaseId,personId:pe.id,role:pe.role||'Společný nájemník'});repaired++}}for(const link of links){if(people.some(p=>Number(p.id)===Number(link.personId)))continue;let o=occupants.find(x=>Number(x.leaseId)===Number(link.leaseId)&&x.displayName);if(!o)continue;let parts=String(o.displayName).trim().split(/\s+/),lastName=parts.length>1?parts.pop():'',firstName=parts.join(' '),personId=await put('people',{uuid:uid(),firstName,lastName,birthDate:'',role:link.role||'Společný nájemník',phone:'',email:'',address:'',note:'Obnoveno z vazby nájmu.',status:'Aktivní'});link.personId=personId;await put('leaseTenants',link);o.personId=personId;await put('leaseOccupants',o);people.push(await get('people',personId));repaired++}return repaired}
 async function applySavedOrder(id){let box=$('#'+id);if(!box)return;let parent=box.children.length===1&&box.children[0].classList.contains('grid')?box.children[0]:box,order=await setting('order:'+id)||[],nodes=[...parent.children],rank=new Map(order.map((x,i)=>[String(x),i]));nodes.forEach((n,i)=>n.dataset.orderId=n.dataset.property||n.dataset.unit||n.dataset.lease||n.dataset.person||n.dataset.deadline||String(i));nodes.sort((a,b)=>(rank.get(a.dataset.orderId)??9999)-(rank.get(b.dataset.orderId)??9999)).forEach(n=>parent.appendChild(n))}
 async function toggleOrder(id,button){let box=$('#'+id);if(!box)return;let parent=box.children.length===1&&box.children[0].classList.contains('grid')?box.children[0]:box,nodes=[...parent.children];nodes.forEach((n,i)=>n.dataset.orderId=n.dataset.property||n.dataset.unit||n.dataset.lease||n.dataset.person||n.dataset.deadline||String(i));if(!button.dataset.active){parent.classList.add('order-mode');button.dataset.active='1';button.textContent='Hotovo';button.classList.add('order-done');nodes.forEach(n=>{let c=document.createElement('div');c.className='order-controls';c.innerHTML='<button type="button" data-move="up">↑</button><button type="button" data-move="down">↓</button>';n.appendChild(c)})}else{await setting('order:'+id,[...parent.children].map(n=>n.dataset.orderId));parent.querySelectorAll('.order-controls').forEach(x=>x.remove());parent.classList.remove('order-mode');button.dataset.active='';button.textContent='Upravit pořadí';button.classList.remove('order-done');toast('Pořadí bylo uloženo')}}
 async function overview(){show('overview');let ps=await all('properties'),us=await all('units'),ls=await all('leases'),ds=await all('deadlines'),links=await all('leaseTenants'),people=await all('people'),tenantRows=activeUniqueTenants(ls,links,people);$('#stats').innerHTML=[['Nemovitosti',ps.length,'properties'],['Jednotky',us.length,'units'],['Obsazené',new Set(ls.filter(x=>x.status==='Aktivní').map(x=>x.unitId)).size,'occupied'],['Aktivní nájmy',ls.filter(x=>x.status==='Aktivní').length,'leases'],['Nájemníci',tenantRows.length,'tenants'],['Termíny',ds.length,'deadlines']].map((x,i)=>`<button class="stat stat-clickable stat-tone-${i+1}" data-overview-list="${x[2]}" data-order-id="${x[2]}"><span>${x[0]}</span><b>${x[1]}</b></button>`).join('');await applySavedOrder('stats');$('#overviewProperties').innerHTML=ps.map(p=>tileProperty(p,us,ls)).join('')||'<div class="item">Žádná nemovitost.</div>';await applySavedOrder('overviewProperties');$('#upcoming').innerHTML=ds.filter(x=>x.status!=='Splněný').sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,5).map(deadlineHTML).join('')||'<div class="item">Žádné termíny.</div>';await applySavedOrder('upcoming')}function tileProperty(p,us,ls){return`<button class="tile" data-property="${p.id}"><i>🏢</i><strong>${E(p.name)}</strong><small>${E([p.street,p.city].filter(Boolean).join(', '))}<br>${us.filter(x=>x.propertyId===p.id).length} jednotek • ${ls.filter(x=>x.propertyId===p.id&&x.status==='Aktivní').length} obsazených</small></button>`}async function openOverviewList(type){if(type==='properties')return properties();if(type==='deadlines')return deadlines();show('overviewList');let ps=await all('properties'),us=await all('units'),ls=await all('leases'),links=await all('leaseTenants'),people=await all('people');let titles={properties:'Všechny nemovitosti',units:'Všechny jednotky',occupied:'Obsazené jednotky',leases:'Aktivní nájmy',tenants:'Nájemníci'};setHeader(titles[type]);$('#overviewListTitle').textContent=titles[type];let html='';if(type==='properties')html=ps.map(p=>`<article class="item overview-row" data-property="${p.id}"><div><h3>${E(p.name)}</h3><p>${E([p.street,p.city].filter(Boolean).join(', '))}</p><small>${us.filter(x=>x.propertyId===p.id).length} jednotek</small></div></article>`).join('');if(type==='units'||type==='occupied'){let activeUnitIds=new Set(ls.filter(x=>x.status==='Aktivní').map(x=>Number(x.unitId))),rows=type==='occupied'?us.filter(u=>activeUnitIds.has(Number(u.id))):us;html=`<div class="grid overview-tile-grid">${rows.map(u=>{let p=ps.find(x=>Number(x.id)===Number(u.propertyId));return`<button class="tile" data-unit="${u.id}"><i>🚪</i><strong>${E(u.name)}</strong><span class="badge">${E(u.status||'Jednotka')}</span><small>${E(p?.name||'Nemovitost neuvedena')}<br>${E([u.layout,u.floor,u.area?u.area+' m²':''].filter(Boolean).join(' • '))}</small></button>`}).join('')}</div>`}if(type==='tenants'){let activeLeaseIds=new Set(ls.filter(l=>l.status==='Aktivní').map(l=>Number(l.id))),rows=activeUniqueTenants(ls,links,people);html=`<div class="grid overview-tile-grid">${rows.map(pe=>{let link=links.find(x=>Number(x.personId)===Number(pe.id)&&activeLeaseIds.has(Number(x.leaseId))),lease=link&&ls.find(l=>Number(l.id)===Number(link.leaseId)),unit=lease&&us.find(u=>Number(u.id)===Number(lease.unitId)),property=unit&&ps.find(p=>Number(p.id)===Number(unit.propertyId));return`<button class="tile tenant-tile" data-person="${pe.id}"><i>👤</i><strong>${E([pe.firstName,pe.lastName].filter(Boolean).join(' '))}</strong><span class="tenant-line tenant-role">${E(link?.role||'Nájemník')}</span><span class="tenant-line">mobil: ${E(pe.phone||'neuveden')}</span><span class="tenant-line tenant-email">mail: ${E(pe.email||'neuveden')}</span><span class="tenant-line tenant-location">${E([property?.name,unit?.name].filter(Boolean).join(' / ')||'Nemovitost / jednotka neuvedena')}</span></button>`}).join('')}</div>`}if(type==='leases'){html=await Promise.all(ls.filter(l=>l.status==='Aktivní').map(async l=>{let u=us.find(x=>Number(x.id)===Number(l.unitId)),p=u&&ps.find(x=>Number(x.id)===Number(u.propertyId)),resolved=validLeasePeople(l.id,links,people),name=resolved[0]?.person?resolved[0].person.firstName+' '+resolved[0].person.lastName:'Nájemník nepřiřazen';return`<article class="item overview-row" data-lease="${l.id}"><div><h3>${E(name)}</h3><p>${E(p?.name||'')} / ${E(u?.name||'')}</p><small>${fmt(l.startDate)} až ${fmt(l.endDate)} • ${cash((+l.rentAmount||0)+(+l.servicesAmount||0))}</small></div></article>`}));html=html.join('')}$('#overviewListBody').innerHTML=html||'<div class="item">Žádné odpovídající záznamy.</div>';await applySavedOrder('overviewListBody')}
@@ -34,10 +34,15 @@ async function openSettlement(id=null){let x=id?await get('settlements',id):null
 async function refreshCalculatedAdvances(){let f=$('#settlementForm'),from=f.elements.periodFrom.value,to=f.elements.periodTo.value;if(!from||!to)return;let calc=await calculatedAdvances(from,to);f.elements.calculatedAdvances.value=calc/100;if(!f.elements.id.value)f.elements.officialAdvances.value=calc/100;updateSettlementResult()}
 function updateSettlementResult(){let f=$('#settlementForm'),a=cents(f.elements.officialAdvances.value),c=cents(f.elements.actualCosts.value),d=a-c,type=d>0?'Přeplatek':d<0?'Nedoplatek':'Vyrovnáno';$('#settlementResult').innerHTML=`${type}: <b>${moneyCents(Math.abs(d))}</b>`}
 async function saveSettlement(e){e.preventDefault();let f=e.target,l=await get('leases',S.l),id=Number(f.elements.id.value)||undefined,old=id?await get('settlements',id):{},calc=cents(f.elements.calculatedAdvances.value),official=cents(f.elements.officialAdvances.value),actual=cents(f.elements.actualCosts.value),diff=official-actual,type=diff>0?'Přeplatek':diff<0?'Nedoplatek':'Vyrovnáno',now=new Date().toISOString(),x={...old,id,uuid:old.uuid||uid(),leaseId:l.id,propertyId:l.propertyId,unitId:l.unitId,periodFrom:f.elements.periodFrom.value,periodTo:f.elements.periodTo.value,settlementDate:f.elements.settlementDate.value,dueDate:f.elements.dueDate.value,calculatedAdvancesCents:calc,officialAdvancesCents:official,actualCostsCents:actual,differenceCents:diff,resultType:type,settledCents:old.settledCents||0,settledDate:old.settledDate||'',status:f.elements.status.value,note:f.elements.note.value,createdAt:old.createdAt||now,updatedAt:now};if(!x.id)delete x.id;await put('settlements',x);$('#settlementDialog').close();toast('Vyúčtování bylo uloženo');renderSettlements(l)}
-async function lease(id){S.l=+id;let l=await get('leases',id),u=await get('units',l.unitId),p=await get('properties',u.propertyId),allLinks=await all('leaseTenants'),pp=await all('people'),resolved=validLeasePeople(l.id,allLinks,pp),main=resolved[0]?.person||null,links=resolved.map(x=>x.link);S.u=u.id;S.p=p.id;show('lease');setHeader(`${p.name} / ${u.name} / Nájem`);$('#leaseCard').classList.add('editable-card');$('#leaseCard').dataset.editCard='lease';$('#leaseCard').innerHTML=`<div class="tenant-hero"><h2>${E(main?main.firstName+' '+main.lastName:'Nájemník není přiřazen')}</h2><p>☎ ${E(main?.phone||'telefon neuveden')} • ✉ ${E(main?.email||'e-mail neuveden')}</p></div><div class="head"><h2>Nájemní vztah</h2><span class="badge">${E(l.status)}</span></div><dl><div><dt>Začátek</dt><dd class="date">${fmt(l.startDate)}</dd></div><div><dt>Konec</dt><dd class="date">${fmt(l.endDate)}</dd></div><div><dt>Den splatnosti v měsíci</dt><dd>${l.dueDay?l.dueDay+'. den':'—'}</dd></div><div><dt>Nájemné</dt><dd>${cash(l.rentAmount)}</dd></div><div><dt>Služby</dt><dd>${cash(l.servicesAmount)}</dd></div><div><dt>Kauce</dt><dd>${cash(l.depositRequired)}</dd></div></dl><small class="tap-hint">Klepnutím upravíte nájem a hlavního nájemníka</small>`;$('#tenantList').innerHTML=resolved.map(({link:x,person:pe})=>`<article class="item tenant-item" data-person="${pe.id}"><div><h3>${E(pe.firstName)} ${E(pe.lastName)}</h3><p>${E(x.role)} • ${E([pe.phone,pe.email].filter(Boolean).join(' • '))}</p><small>Klepnutím upravíte údaje</small></div></article>`).join('')||'<div class="item">Bez nájemníků.</div>';await applySavedOrder('tenantList');await renderPayments(l);await renderSettlements(l);$('#endLease').classList.toggle('hidden',l.status!=='Aktivní');await renderLeaseServices150();await renderLeaseOccupants150()}
+async function lease(id){S.l=+id;let l=await get('leases',id),u=await get('units',l.unitId),p=await get('properties',u.propertyId),allLinks=await all('leaseTenants'),pp=await all('people'),resolved=validLeasePeople(l.id,allLinks,pp),main=resolved[0]?.person||null;S.u=u.id;S.p=p.id;show('lease');setHeader(`${p.name} / ${u.name} / Nájem`);$('#leaseCard').classList.add('editable-card');$('#leaseCard').dataset.editCard='lease';$('#leaseCard').innerHTML=`<div class="tenant-hero"><h2>${E(main?main.firstName+' '+main.lastName:'Nájemník není přiřazen')}</h2><p>☎ ${E(main?.phone||'telefon neuveden')} • ✉ ${E(main?.email||'e-mail neuveden')}</p></div><div class="head"><h2>Nájemní vztah</h2><span class="badge">${E(l.status)}</span></div><dl><div><dt>Začátek</dt><dd class="date">${fmt(l.startDate)}</dd></div><div><dt>Konec</dt><dd class="date">${fmt(l.endDate)}</dd></div><div><dt>Den splatnosti v měsíci</dt><dd>${l.dueDay?l.dueDay+'. den':'—'}</dd></div><div><dt>Nájemné</dt><dd>${cash(l.rentAmount)}</dd></div><div><dt>Služby</dt><dd>${cash(l.servicesAmount)}</dd></div><div><dt>Kauce</dt><dd>${cash(l.depositRequired)}</dd></div></dl><small class="tap-hint">Klepnutím upravíte nájem a hlavního nájemníka</small>`;$('#tenantList').innerHTML=resolved.map(({link:x,person:pe})=>`<article class="item tenant-item" data-person="${pe.id}"><div><h3>${E(pe.firstName)} ${E(pe.lastName)}</h3><p>${E(x.role)} • ${E([pe.phone,pe.email].filter(Boolean).join(' • '))}</p><small>Klepnutím upravíte údaje</small></div></article>`).join('')||'<div class="item">Bez nájemníků.</div>';await applySavedOrder('tenantList');await renderPayments(l);await renderSettlements(l);$('#endLease').classList.toggle('hidden',l.status!=='Aktivní');await renderLeaseServices150();await renderLeaseOccupants150()}
 function deadlineHTML(x){return`<article class="item deadline-item" data-deadline="${x.id}"><div><h3>${E(x.name)}</h3><p class="date">${fmt(x.date)} • ${E(x.status||'Plánovaný')}</p><small>Klepnutím upravíte nebo smažete termín</small></div></article>`}async function deadlines(){show('deadlines');$('#deadlineList').innerHTML=(await all('deadlines')).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(deadlineHTML).join('')||'<div class="item">Žádné termíny.</div>';await applySavedOrder('deadlineList')}const store=t=>({property:'properties',unit:'units',lease:'leases',person:'people',deadline:'deadlines'}[t]),label=t=>({property:'nemovitost',unit:'jednotku',lease:'nájem',person:'nájemníka',deadline:'termín'}[t]);async function form(t,id=null){let x=id?await get(store(t),id):{},linkedPersonId=null;if(t==='lease'&&!id)x.status='Aktivní';if(t==='lease'&&id){let links=await all('leaseTenants'),people=await all('people'),resolved=validLeasePeople(id,links,people),pe=resolved[0]?.person||null;if(pe){linkedPersonId=pe.id;x={...x,tenantFirstName:pe.firstName||'',tenantLastName:pe.lastName||'',tenantPhone:pe.phone||'',tenantEmail:pe.email||'',tenantRole:resolved[0]?.link?.role||'Hlavní nájemník'}}}S.form={t,id,linkedPersonId};$('#formTitle').textContent=(id?'Upravit ':'Přidat ')+label(t);$('#delete').classList.toggle('hidden',!id);$('#fields').innerHTML=F[t].map(([k,l,typ,req])=>{let v=x[k]??'',c=typ==='textarea'?`<textarea name="${k}">${E(v)}</textarea>`:typ.startsWith('cat:')?sel(k,C[typ.split(':')[1]],v):typ.startsWith('select:')?sel(k,typ.split(':')[1].split('|'),v):typ==='positiveInt'?`<input name="${k}" type="number" min="1" max="31" step="1" inputmode="numeric" value="${E(v)}">`:`<input name="${k}" type="${typ}" value="${E(v)}" ${req?'required':''}>`;return`<div class="field ${typ==='textarea'?'wide':''}"><label>${l}</label>${c}</div>`}).join('');$('#modal').showModal()}function sel(k,a,v){return`<select name="${k}"><option></option>${a.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join('')}</select>`}async function save(e){e.preventDefault();let{t,id}=S.form,x=id?await get(store(t),id):{uuid:uid()},fd=new FormData(e.target),personId=S.form.linkedPersonId||null;for(let[k,,typ]of F[t]){let v=fd.get(k);x[k]=typ==='positiveInt'&&v!==''?Math.min(31,Math.max(1,Math.trunc(+v))):typ==='number'&&v!==''?parseLocaleNumber154(v):v}if(t==='unit')x.propertyId=S.p;if(t==='lease'){x.unitId=S.u;x.propertyId=S.p}if(t==='deadline'){x.propertyId=S.p;x.unitId=S.u;x.leaseId=S.l}let tenantRole=t==='lease'?(x.tenantRole||'Hlavní nájemník'):'';let tenant=t==='lease'&&x.tenantFirstName?{firstName:x.tenantFirstName,lastName:x.tenantLastName,phone:x.tenantPhone||'',email:x.tenantEmail||'',role:tenantRole,status:'Aktivní'}:null;['tenantFirstName','tenantLastName','tenantPhone','tenantEmail','tenantRole'].forEach(k=>delete x[k]);let nid=await put(store(t),x);if(tenant){if(personId){let old=await get('people',personId);await put('people',{...old,...tenant,id:personId});let links=(await all('leaseTenants')).filter(q=>Number(q.leaseId)===Number(nid)&&Number(q.personId)===Number(personId));let link=links[0];if(link){link.role=tenantRole;await put('leaseTenants',link)}else await put('leaseTenants',{leaseId:nid,personId,role:tenantRole})}else{personId=await put('people',{...tenant,uuid:uid()});await put('leaseTenants',{leaseId:nid,personId,role:tenantRole})}}if(t==='person'&&!id&&S.l)await put('leaseTenants',{leaseId:S.l,personId:nid,role:x.role||'Společný nájemník'});$('#modal').close();toast('Uloženo');if(t==='lease')return lease(nid);return refresh()}async function refresh(){if($('#lease').classList.contains('active'))return lease(S.l);if($('#unit').classList.contains('active'))return unit(S.u);if($('#property').classList.contains('active'))return property(S.p);if($('#properties').classList.contains('active'))return properties();return overview()}async function allocationRulesAll156(){return await setting('allocationRules156')||[]}async function allocationRulePut156(x){let rows=await allocationRulesAll156();if(!x.id)x.id=rows.reduce((m,r)=>Math.max(m,Number(r.id)||0),0)+1;let i=rows.findIndex(r=>Number(r.id)===Number(x.id));if(i>=0)rows[i]=x;else rows.push(x);await setting('allocationRules156',rows);return x.id}async function allocationRuleGet156(id){return (await allocationRulesAll156()).find(x=>Number(x.id)===Number(id))}async function allocationRuleDelete156(id){await setting('allocationRules156',(await allocationRulesAll156()).filter(x=>Number(x.id)!==Number(id)))}const METHODS155=['Osoby × dny','Podružné vodoměry','Spotřeba podle měřidel','Plocha × dny','Rovným dílem mezi zahrnuté jednotky','Ručně zadané podíly','Směrná čísla roční potřeby vody'];function ruleServiceName155(v){return{water:'Voda a stočné',heating:'Topení / plyn',electricity:'Elektřina',commonHeating:'Vytápění společných prostor',commonLighting:'Osvětlení společných prostor',cleaning:'Úklid společných prostor',elevator:'Provoz výtahu',waste:'Komunální odpad',septic:'Jímka a odpadní vody',chimney:'Provoz a čištění komínů',antenna:'Společná TV / rádio anténa',otherCommon:'Jiná společná služba'}[v]||v}async function ensureRules155(){let ps=await all('properties'),rs=await allocationRulesAll156(),y=new Date().getFullYear();for(const p of ps)if(!rs.some(x=>Number(x.propertyId)===Number(p.id)&&x.serviceType==='water'))await allocationRulePut156({uuid:uid(),propertyId:p.id,serviceType:'water',method:'Osoby × dny',validFrom:`${y}-01-01`,validTo:`${y}-12-31`,basis:'Písemné ujednání',active:true,note:'Výchozí pravidlo. Ověřte soulad s písemným ujednáním.',createdAt:new Date().toISOString()})}async function rulesHtml155(){let ps=await all('properties'),rs=await allocationRulesAll156();return`<details class="service-section"><summary>Pravidla rozúčtování služeb</summary><p>Nastavení je samostatné pro nemovitost, službu a období. Výchozí metoda vody je Osoby × dny.</p><div class="section-toolbar"><button type="button" data-rule-add155>+ Přidat pravidlo</button></div><div class="feature-list150">${rs.sort((a,b)=>(b.validFrom||'').localeCompare(a.validFrom||'')).map(x=>`<article class="feature-card150"><div><h3>${E(ps.find(p=>Number(p.id)===Number(x.propertyId))?.name||'Nemovitost')} • ${E(ruleServiceName155(x.serviceType))}</h3><p>${E(x.method)}</p><small>${fmt(x.validFrom)} – ${fmt(x.validTo)} • ${E(x.basis||'Podklad neuveden')}</small></div><button type="button" data-rule-edit155="${x.id}">Upravit</button></article>`).join('')||'<div class="item">Žádná pravidla.</div>'}</div></details>`}async function editRule155(id=null){let ps=await all('properties'),y=new Date().getFullYear(),x=id?await allocationRuleGet156(id):{propertyId:S.p||ps[0]?.id||'',serviceType:'water',method:'Osoby × dny',validFrom:`${y}-01-01`,validTo:`${y}-12-31`,basis:'Písemné ujednání',active:true,note:''};let prop=`<div class="field"><label>Nemovitost</label><select name="propertyId">${ps.map(p=>`<option value="${p.id}" ${Number(p.id)===Number(x.propertyId)?'selected':''}>${E(p.name)}</option>`).join('')}</select></div>`,svc=`<div class="field"><label>Služba</label><select name="serviceType"><option value="water" ${x.serviceType==='water'?'selected':''}>Voda a stočné</option><option value="heating" ${x.serviceType==='heating'?'selected':''}>Topení / plyn</option><option value="electricity" ${x.serviceType==='electricity'?'selected':''}>Elektřina</option><option value="commonHeating" ${x.serviceType==='commonHeating'?'selected':''}>Vytápění společných prostor</option><option value="commonLighting" ${x.serviceType==='commonLighting'?'selected':''}>Osvětlení společných prostor</option><option value="cleaning" ${x.serviceType==='cleaning'?'selected':''}>Úklid společných prostor</option><option value="elevator" ${x.serviceType==='elevator'?'selected':''}>Provoz výtahu</option><option value="waste" ${x.serviceType==='waste'?'selected':''}>Komunální odpad</option><option value="septic" ${x.serviceType==='septic'?'selected':''}>Jímka a odpadní vody</option><option value="chimney" ${x.serviceType==='chimney'?'selected':''}>Provoz a čištění komínů</option><option value="antenna" ${x.serviceType==='antenna'?'selected':''}>Společná TV / rádio anténa</option><option value="otherCommon" ${x.serviceType==='otherCommon'?'selected':''}>Jiná společná služba</option></select></div>`;openFeature150(id?'Upravit pravidlo':'Přidat pravidlo',prop+svc+field150('method','Metoda','select',x.method,METHODS155.join('|'))+field150('validFrom','Platnost od','date',x.validFrom)+field150('validTo','Platnost do','date',x.validTo)+field150('basis','Podklad','select',x.basis,'Písemné ujednání|Rozhodnutí vlastníka|Rozhodnutí SVJ / družstva|Jiný podklad')+field150('note','Poznámka','textarea',x.note)+(id?'<div class="field wide"><button type="button" class="danger" data-rule-delete156="'+id+'">Smazat pravidlo</button></div>':''),async(fd,form)=>{let propertyId=+fd.get('propertyId'),type=fd.get('serviceType'),from=fd.get('validFrom'),to=fd.get('validTo');if(!from){markError153(form.elements.validFrom,'Vyplňte začátek platnosti.');return false}if(to&&to<from){markError153(form.elements.validTo,'Konec platnosti nesmí být před začátkem.');return false}let clash=(await allocationRulesAll156()).some(q=>q.id!==x.id&&Number(q.propertyId)===propertyId&&q.serviceType===type&&(!to||q.validFrom<=to)&&(!q.validTo||q.validTo>=from));if(clash){markError153(form.elements.validFrom,'Období se překrývá s jiným pravidlem stejné služby.');return false}Object.assign(x,{uuid:x.uuid||uid(),propertyId,serviceType:type,method:fd.get('method'),validFrom:from,validTo:to,basis:fd.get('basis'),active:x.active!==false,note:fd.get('note'),updatedAt:new Date().toISOString()});await allocationRulePut156(x);await service();return true})}async function service(){show('service');await ensureRules155();let saved=await setting('catalogs');if(saved)Object.assign(C,saved);let names={propertyTypes:'Typy nemovitostí',unitTypes:'Typy jednotek',unitLayouts:'Dispozice bytů',unitStatuses:'Stavy jednotek',leaseStatuses:'Stavy nájmů',roles:'Role osob',deadlineTypes:'Typy termínů',floors:'Podlaží',meterTypes:'Typy měřidel'};$('#serviceBody').innerHTML=await rulesHtml155()+`<details class="service-section"><summary>Správa číselníků</summary><p>Každá hodnota je na samostatném řádku. Hodnoty lze přidávat, přepisovat a odebírat.</p>${Object.entries(names).map(([k,n])=>`<label class="catalog"><b>${n}</b><textarea data-cat="${k}">${C[k].join('\n')}</textarea></label>`).join('')}<button id="saveCats">Uložit číselníky</button></details><details class="service-section"><summary>Záloha export / import</summary><p><button id="backup">Exportovat úplnou zálohu</button></p><label class="import-label">Importovat JSON zálohu<input id="restore" type="file" accept="application/json"></label></details><section class="service-section history-launch"><h3>Historie aplikace</h3><p>Přehled změn od nejnovější verze.</p><button id="openVersionHistory" type="button">Otevřít historii verzí</button></section><details class="service-section"><summary>O aplikaci</summary><p><b>Správa nemovitostí</b></p><p>Osobní PWA aplikace pro evidenci nemovitostí, jednotek, nájemních vztahů, nájemníků a termínů.</p><p><b>Verze aplikace:</b> ${VERSION}</p><p><b>Verze databáze:</b> ${DB_VERSION}</p><p>Načítání údajů ze souborů XLS bude řešeno později.</p><p>© 2026 Správa nemovitostí</p></details>`;$('#saveCats').onclick=async()=>{let o={};$$('[data-cat]').forEach(x=>o[x.dataset.cat]=x.value.split('\n').map(v=>v.trim()).filter(Boolean));Object.assign(C,o);await setting('catalogs',o);toast('Číselníky byly uloženy')};$('#backup').onclick=backup;$('#restore').onchange=restore}
-async function backup(){let o={app:'Správa nemovitostí',version:VERSION,data:{}};for(let n of ['properties','units','people','leases','leaseTenants','deadlines','monthlyPayments','paymentReminders','settlements','settlementItems','propertyServices','leaseServiceSettings','leaseOccupants','meters','meterReadings','propertySettlements','serviceInvoices','invoiceLeaseParticipants'])o.data[n]=await all(n);o.data.allocationRules=await allocationRulesAll156();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)]));a.download=`sprava-${VERSION}-${today()}.json`;a.click()}
-async function restore(e){let f=e.target.files[0];if(!f)return;try{let o=JSON.parse(await f.text());if(o.app!=='Správa nemovitostí'||!o.data)throw Error();if(!confirm('Import nahradí současná data. Pokračovat?'))return;for(let[n,rows]of Object.entries(o.data)){if(n==='allocationRules'){await setting('allocationRules156',rows);continue}if(!db.objectStoreNames.contains(n))continue;let tx=db.transaction(n,'readwrite'),st=tx.objectStore(n);st.clear();rows.forEach(x=>st.put(x));await new Promise(ok=>tx.oncomplete=ok)}toast('Záloha byla importována');await overview()}catch{alert('Soubor není platná záloha aplikace.')}e.target.value=''}
+
+/* Helpers for Blob <-> DataURL serialization in JSON backup/restore */
+function blobToDataUrl190(blob){return new Promise((ok,no)=>{if(!(blob instanceof Blob))return ok('');let r=new FileReader();r.onload=()=>ok(r.result||'');r.onerror=no;r.readAsDataURL(blob)})}
+function dataUrlToBlob190(dataUrl,fallbackType='application/octet-stream'){if(!dataUrl||typeof dataUrl!=='string'||!dataUrl.startsWith('data:'))return null;let parts=dataUrl.split(','),meta=parts[0]||'',mime=(meta.match(/data:([^;]+)/)||[])[1]||fallbackType,bin=atob(parts[1]||''),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime})}
+
+async function backup(){let o={app:'Správa nemovitostí',version:VERSION,data:{}};for(let n of ['properties','units','people','leases','leaseTenants','deadlines','monthlyPayments','paymentReminders','settlements','settlementItems','propertyServices','leaseServiceSettings','leaseOccupants','meters','meterReadings','propertySettlements','serviceInvoices','invoiceLeaseParticipants'])o.data[n]=await all(n);let files=await all('invoiceFiles');o.data.invoiceFiles=await Promise.all(files.map(async f=>{let copy={...f};if(copy.blob instanceof Blob){copy.dataUrl=await blobToDataUrl190(copy.blob);delete copy.blob}return copy}));o.data.allocationRules=await allocationRulesAll156();o.data.learnedInvoiceRules=await setting('learnedInvoiceRules190')||{};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download=`sprava-${VERSION}-${today()}.json`;a.click()}
+async function restore(e){let f=e.target.files[0];if(!f)return;try{let o=JSON.parse(await f.text());if(o.app!=='Správa nemovitostí'||!o.data)throw Error();if(!confirm('Import nahradí současná data. Pokračovat?'))return;for(let[n,rows]of Object.entries(o.data)){if(n==='allocationRules'){await setting('allocationRules156',rows);continue}if(n==='learnedInvoiceRules'){await setting('learnedInvoiceRules190',rows);continue}if(!db.objectStoreNames.contains(n))continue;let tx=db.transaction(n,'readwrite'),st=tx.objectStore(n);st.clear();for(let item of rows){let rec={...item};if(n==='invoiceFiles'&&rec.dataUrl){rec.blob=dataUrlToBlob190(rec.dataUrl,rec.mimeType);delete rec.dataUrl}st.put(rec)}await new Promise(ok=>tx.oncomplete=ok)}toast('Záloha byla importována');await overview()}catch{alert('Soubor není platná záloha aplikace.')}e.target.value=''}
 
 function parseLocaleNumber154(v){let t=String(v??'').replace(/[\s\u00a0\u202f]/g,'').replace(',','.');let n=Number(t);return Number.isFinite(n)?n:0}function formatLocaleNumber154(v,digits=null){if(v===''||v==null)return'';let n=parseLocaleNumber154(v),raw=String(v),dec=digits==null?((raw.match(/[,.](\d+)/)||[])[1]?.length||0):digits;return n.toLocaleString('cs-CZ',{minimumFractionDigits:dec,maximumFractionDigits:Math.max(dec,2)})}function isoToCz154(v){let m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}.${m[2]}.${m[1]}`:''}function czToIso154(v){let m=String(v||'').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m)return'';let d=String(+m[1]).padStart(2,'0'),mo=String(+m[2]).padStart(2,'0'),iso=`${m[3]}-${mo}-${d}`,dt=new Date(iso+'T12:00:00');return dt.getFullYear()==+m[3]&&dt.getMonth()+1==+m[2]&&dt.getDate()==+m[1]?iso:''}let dateInput154=null;function fillDateDays154(selected=1){let y=+$('#dateYear154').value,m=+$('#dateMonth154').value,max=new Date(y,m,0).getDate();$('#dateDay154').innerHTML=Array.from({length:max},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('#dateDay154').value=Math.min(+selected||1,max)}function openDate154(hidden){dateInput154=hidden;let iso=hidden.value||today(),[y,m,d]=iso.split('-').map(Number),now=new Date().getFullYear();$('#dateYear154').innerHTML=Array.from({length:151},(_,i)=>now+25-i).map(x=>`<option value="${x}">${x}</option>`).join('');$('#dateMonth154').innerHTML=monthNames.map((x,i)=>`<option value="${i+1}">${x}</option>`).join('');$('#dateYear154').value=y;$('#dateMonth154').value=m;fillDateDays154(d);$('#datePicker154').showModal()}function enhanceInputs154(root=document){root.querySelectorAll('input[type="date"]:not([data-enhanced154])').forEach(h=>{h.dataset.enhanced154='1';h.classList.add('native-hidden154');let shell=document.createElement('div');shell.className='date-shell154';let tx=document.createElement('input');tx.type='text';tx.inputMode='numeric';tx.placeholder='DD.MM.RRRR';tx.className='date-text154';let b=document.createElement('button');b.type='button';b.className='date-button154';b.textContent='▣';b.setAttribute('aria-label','Vybrat datum');h.parentNode.insertBefore(shell,h);shell.append(tx,b,h);let sync=()=>tx.value=isoToCz154(h.value);sync();tx.addEventListener('change',()=>{let iso=czToIso154(tx.value);if(iso){h.value=iso;tx.classList.remove('invalid153');h.dispatchEvent(new Event('change',{bubbles:true}))}else if(tx.value){tx.classList.add('invalid153')}});b.onclick=()=>openDate154(h);h._sync154=sync});root.querySelectorAll('input[type="number"]:not([data-enhanced154])').forEach(h=>{if(h.name==='dueDay'||h.name==='month'||h.name==='year')return;h.dataset.enhanced154='1';h.classList.add('native-hidden154');let tx=document.createElement('input');tx.type='text';tx.inputMode='decimal';tx.className='number-text154';h.parentNode.insertBefore(tx,h);tx.after(h);let digits=['rent','services','rentPaid','servicesPaid','calculatedAdvances','officialAdvances','actualCosts','totalCost','supplierAdvances','supplierBalance','allocationAmount'].includes(h.name)?2:null,sync=()=>tx.value=h.value===''?'':formatLocaleNumber154(h.value,digits);sync();tx.addEventListener('input',()=>{let n=parseLocaleNumber154(tx.value);h.value=Number.isFinite(n)?String(n):'';h.setCustomValidity('')});tx.addEventListener('blur',sync);h._sync154=()=>{h.step='any';h.setCustomValidity('');sync()}})}function syncEnhanced154(root=document){root.querySelectorAll('[data-enhanced154]').forEach(x=>x._sync154?.())}function parseNum153(v){let n=Number(String(v??'').replace(/\s/g,'').replace(',','.'));return Number.isFinite(n)?n:0}function clearErrors153(f){f.querySelectorAll('.field-error153').forEach(x=>x.remove());f.querySelectorAll('.invalid153').forEach(x=>x.classList.remove('invalid153'))}function markError153(el,msg){if(!el)return;el.classList.add('invalid153');let p=document.createElement('small');p.className='field-error153';p.textContent=msg;(el.closest('.field')||el.parentElement).appendChild(p)}function focusError153(f){let x=f.querySelector('.invalid153');x?.scrollIntoView({behavior:'smooth',block:'center'});x?.focus()}async function importOccupants153(){let links=await all('leaseTenants'),people=await all('people'),existing=(await all('leaseOccupants')).filter(x=>Number(x.leaseId)===Number(S.l)),lease=await get('leases',S.l),rows=validLeasePeople(S.l,links,people);let html=rows.map(({person})=>{let used=existing.some(x=>Number(x.personId)===Number(person.id));return`<label class="check-row150"><input type="checkbox" name="personIds" value="${person.id}" ${used?'checked disabled':''}><span><b>${E(person.firstName+' '+person.lastName)}</b><small>${used?'Již přiřazeno':'Přidat pro rozúčtování'}</small></span></label>`}).join('')||'<div class="item">K nájmu nejsou přiřazeni nájemníci.</div>';openFeature150('Vybrat nájemníky pro rozúčtování',html,async fd=>{for(const id of fd.getAll('personIds')){if(existing.some(x=>Number(x.personId)===Number(id)))continue;let pe=people.find(x=>Number(x.id)===Number(id));await put('leaseOccupants',{uuid:uid(),leaseId:S.l,personId:+id,displayName:[pe.firstName,pe.lastName].filter(Boolean).join(' '),validFrom:lease.startDate||'',validTo:lease.endDate||'',includedInSettlement:true,serviceInclusions:{water:true},note:'',createdAt:new Date().toISOString()})}await renderLeaseOccupants150();return true})}async function editMeter153(id){let x=await get('meters',id);openFeature150('Upravit měřidlo',field150('meterType','Typ','select',x.meterType,C.meterTypes.join('|'))+field150('meterNumber','Číslo měřidla','text',x.meterNumber)+field150('measurementUnit','Jednotka','select',x.measurementUnit,'m³|kWh|GJ')+field150('installationDate','Datum instalace','date',x.installationDate)+field150('initialValue','Počáteční stav','number',x.initialValue)+field150('active','Aktivní','checkbox',x.active)+field150('note','Poznámka','textarea',x.note||''),async fd=>{Object.assign(x,{meterType:fd.get('meterType'),meterNumber:fd.get('meterNumber'),measurementUnit:fd.get('measurementUnit'),installationDate:fd.get('installationDate'),initialValue:parseNum153(fd.get('initialValue')),active:fd.has('active'),note:fd.get('note'),updatedAt:new Date().toISOString()});await put('meters',x);renderUnitMeters150();return true})}
 const svcMeta150={water:{name:'Voda a stočné',method:'Osoby × dny',defaultIncluded:true},heating:{name:'Topení / plyn',method:'Plocha × dny',defaultIncluded:true},electricity:{name:'Elektřina',method:'Samostatná úhrada',defaultIncluded:false},commonHeating:{name:'Vytápění společných prostor',method:'Plocha × dny',defaultIncluded:true},commonLighting:{name:'Osvětlení společných prostor',method:'Osoby × dny',defaultIncluded:true},cleaning:{name:'Úklid společných prostor',method:'Osoby × dny',defaultIncluded:true},elevator:{name:'Provoz výtahu',method:'Osoby × dny',defaultIncluded:true},waste:{name:'Komunální odpad',method:'Osoby × dny',defaultIncluded:true},septic:{name:'Jímka a odpadní vody',method:'Osoby × dny',defaultIncluded:true},chimney:{name:'Provoz a čištění komínů',method:'Počet vyústění',defaultIncluded:true},antenna:{name:'Společná TV / rádio anténa',method:'Počet zásuvek',defaultIncluded:true},otherCommon:{name:'Jiná společná služba',method:'Osoby × dny',defaultIncluded:true}};
@@ -57,9 +62,1385 @@ async function addMeter150(){openFeature150('Přidat měřidlo',field150('meterT
 async function addReading150(meterId){let m=await get('meters',meterId),last=(await all('meterReadings')).filter(x=>Number(x.meterId)===Number(meterId)).sort((a,b)=>(b.readingDate||'').localeCompare(a.readingDate||''))[0];openFeature150('Přidat odečet',field150('readingDate','Datum odečtu','date',today())+field150('readingValue','Stav','number',last?.readingValue??m.initialValue)+field150('readingReason','Důvod','select','Kontrolní odečet','Počátek nájmu|Konec nájmu|Roční odečet|Kontrolní odečet|Výměna měřidla|Jiný důvod')+field150('note','Poznámka','textarea'),async fd=>{let v=parseLocaleNumber154(fd.get('readingValue'));if(last&&v<+last.readingValue&&!confirm('Nový stav je nižší než poslední odečet. Uložit?'))return;await put('meterReadings',{uuid:uid(),meterId:m.id,propertyId:S.p,unitId:S.u,leaseId:S.l||null,readingDate:fd.get('readingDate'),readingValue:v,readingReason:fd.get('readingReason'),note:fd.get('note'),createdAt:new Date().toISOString()});renderUnitMeters150()})}
 async function addPropertySettlement150(){openFeature150('Nové vyúčtování nemovitosti',field150('title','Název','text','Vyúčtování služeb')+field150('periodFrom','Období od','date',new Date().getFullYear()+'-01-01')+field150('periodTo','Období do','date',new Date().getFullYear()+'-12-31')+field150('createdDate','Datum vytvoření','date',today())+field150('dueDate','Datum splatnosti','date')+field150('status','Stav','select','Rozpracované','Rozpracované|Připravené ke kontrole|Uzavřené|Předané|Vyrovnané|Stornované')+field150('note','Poznámka','textarea'),async fd=>{await put('propertySettlements',{uuid:uid(),propertyId:S.p,title:fd.get('title'),periodFrom:fd.get('periodFrom'),periodTo:fd.get('periodTo'),createdDate:fd.get('createdDate'),dueDate:fd.get('dueDate'),status:fd.get('status'),note:fd.get('note'),locked:false,createdAt:new Date().toISOString()});renderPropertySettlements150()})}
 async function openPropertySettlement150(id){currentSettlement150=await get('propertySettlements',id);$('#settlementTitle150').textContent=currentSettlement150.title;await renderInvoices150();$('#settlementDetail150').showModal()}
-async function commonShares159(inv){if(!['commonLighting','cleaning','elevator','waste','septic','otherCommon'].includes(inv.serviceType)||inv.allocationMethodSnapshot!=='Osoby × dny')return[];let units=(await all('units')).filter(u=>Number(u.propertyId)===Number(S.p)),leases=(await all('leases')).filter(l=>Number(l.propertyId)===Number(S.p)),occ=await all('leaseOccupants'),rows=[];for(const u of units){let weight=0;for(const l of leases.filter(x=>Number(x.unitId)===Number(u.id))){for(const o of occ.filter(x=>Number(x.leaseId)===Number(l.id)&&occupantIncluded153(x,inv.serviceType))){let q=overlap150(inv.periodFrom,inv.periodTo,o.validFrom||l.startDate,o.validTo||l.endDate);if(q)weight+=q.days}}rows.push({unit:u,weight})}let total=rows.reduce((a,x)=>a+x.weight,0),amount=inv.allocationAmountCents||0;return rows.filter(x=>x.weight>0).map(x=>({...x,amountCents:total?Math.round(amount*x.weight/total):0}))}async function renderInvoices150(){let rows=(await all('serviceInvoices')).filter(x=>Number(x.settlementId)===Number(currentSettlement150.id)),html='';for(const x of rows){let shares=await commonShares159(x);html+=`<article class="feature-card150" data-invoice-edit150="${x.id}"><div><h3>${E(ruleServiceName155(x.serviceType))}</h3><p>${fmt(x.periodFrom)} – ${fmt(x.periodTo)} • ${E(x.allocationMethodSnapshot||'Metoda neurčena')}</p><small>${moneyCents(x.allocationAmountCents)} • ${E(x.supplier||'Dodavatel neuveden')}</small>${shares.length?`<div class="allocation-preview159">${shares.map(y=>`<span>${E(y.unit.name||y.unit.unitNumber||'Jednotka')}: ${moneyCents(y.amountCents)} (${y.weight} osobodnů)</span>`).join('')}</div>`:''}</div></article>`}let options=['commonHeating','commonLighting','cleaning','elevator','waste','septic','chimney','antenna','otherCommon'].map(t=>`<option value="${t}">${E(ruleServiceName155(t))}</option>`).join('');$('#settlementInvoices150').innerHTML=`<div class="common-toolbar159"><label>Společná služba<select id="commonService159">${options}</select></label><button type="button" data-add-common159>+ Přidat náklad</button></div><div class="feature-list150">${html||'<div class="item">Zatím nejsou přidané faktury.</div>'}</div>`}
-function invoiceImportPanel160(){return `<section class="invoice-import160"><strong>Načtení faktury</strong><small>PDF, JPG, PNG nebo WebP. Rozpoznané údaje vždy zkontrolujte.</small><input id="invoiceFile160" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" hidden><button type="button" data-invoice-import160>Načíst a vytěžit fakturu</button><div id="invoiceImportStatus160" role="status" aria-live="polite"></div><details id="invoiceTextWrap160" hidden><summary>Rozpoznaný text</summary><textarea id="invoiceRawText160" readonly></textarea></details></section>`}function normDate160(v){let m=String(v||'').match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''}function num160(v){let n=String(v||'').replace(/\s/g,'').replace(',','.').replace(/[^\d.+-]/g,'');return n&&Number.isFinite(Number(n))?String(Number(n)):''}function match160(t,ps){for(const p of ps){let m=t.match(p);if(m?.[1])return m[1].trim()}return''}function invoiceLines160(text){return String(text||'').replace(/\u00a0/g,' ').split(/\n+/).map(x=>x.replace(/[ \t]+/g,' ').trim()).filter(Boolean)}function afterLabel160(lines,label,re){for(let i=0;i<lines.length;i++)if(label.test(lines[i])){let same=lines[i].match(re);if(same?.[1])return same[1];for(let j=i+1;j<Math.min(lines.length,i+4);j++){let m=lines[j].match(re);if(m?.[1])return m[1]}}return''}function parseInvoice160(text,name){let t=String(text).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' '),l=invoiceLines160(text),period=t.match(/(?:za\s+zúčtovací\s+období|zúčtovací\s+období|fakturační\s+období|za\s+období)\s*[:\-]?\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})\s*(?:-|–|až|do)\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i),invoiceNo=match160(t,[/(?:VYÚČTOVÁNÍ DODÁVKY PLYNU|VYÚČTOVÁNÍ)[\s\S]{0,80}?č\.?\s*([0-9]{6,})/i,/(?:číslo faktury|faktura č\.?|daňový doklad č\.?)\s*[:\-]?\s*([A-Z0-9\/-]+)/i]),issue=match160(t,[/Datum vystavení\s*:\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i]),due=match160(t,[/Datum splatnosti\s*:\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i,/do\s+(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})\.?/i]),kwh=match160(t,[/dodané množství plynu v kWh[^\d]*([\d\s]+[,.]\d{2})/i,/Spotřeba ve výši\s*([\d\s]+[,.]\d{2})\s*kWh/i,/celkem\s+[\d\s]+[,.]\d{2}\s+([\d\s]+[,.]\d{2})\s*(?:\n|$)/i]),m3=match160(t,[/dodané množství přepočtené v m\s*3[^\d]*([\d\s]+[,.]\d{2})/i]),cost=match160(t,[/celková cena plynu a ostatních produktů(?!\s*\(bez DPH\))[^\d-]*([\d\s]+[,.]\d{2})/i,/souhrn částek celkem s DPH[^\d]*([\d\s]+[,.]\d{2})/i]),adv=match160(t,[/přijaté platby celkem\s*-?([\d\s]+[,.]\d{2})/i,/zaplaceno na zálohách[\s\S]{0,80}?(-?[\d\s]+[,.]\d{2})/i,/Platby zahrnuté do vyúčtování[\s\S]{0,800}?celkem\s*([\d\s]+[,.]\d{2})/i]),over=match160(t,[/PŘEPLATEK\s*(-?[\d\s]+[,.]\d{2})\s*Kč/i,/Přeplatek ve výši\s*([\d\s]+[,.]\d{2})\s*Kč/i]),under=match160(t,[/NEDOPLATEK\s*([\d\s]+[,.]\d{2})\s*Kč/i]),total=num160(cost),advance=num160(adv);return{supplier:match160(t,[/(innogy Energie,\s*s\.r\.o\.)/i,/(Severočeské vodovody[^\n]*)/i,/(ČEZ[^\n]*)/i,/(Pražská plynárenská[^\n]*)/i,/Dodavatel\s*[:\-]?\s*([^\n]+)/i]),invoiceNumber:invoiceNo,periodFrom:period?normDate160(period[1]):'',periodTo:period?normDate160(period[2]):'',issueDate:normDate160(issue),dueDate:normDate160(due),consumption:num160(kwh||m3),consumptionUnit:kwh?'kWh':m3?'m³':'',totalCost:total,supplierAdvances:advance,supplierBalance:over?String(-Math.abs(Number(num160(over)))):num160(under),allocationAmount:total,fileName:name}}function clean170(v){return String(v||'').replace(/[\u00a0\u202f]/g,' ').replace(/[ \t]+/g,' ').trim()}function near170(text,labels,re){let a=String(text||'').split(/\n+/).map(clean170).filter(Boolean),best=null;for(let i=0;i<a.length;i++)for(const label of labels){let lm=a[i].match(label);if(!lm)continue;for(const [sample,score,reason] of [[a[i].slice((lm.index||0)+lm[0].length),96,'Hodnota je přímo u odpovídajícího popisku.'],[a[i+1]||'',84,'Hodnota je v řádku pod odpovídajícím popiskem.'],[a[i-1]||'',68,'Hodnota je v sousedním řádku popisku.']]){let m=sample.match(re);if(m&&(!best||score>best.score))best={value:m[1]||m[0],score,reason}}}return best}function pick170(...x){return x.filter(Boolean).sort((a,b)=>b.score-a.score)[0]||null}function d170(text,labels){let x=near170(text,labels,/(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/);return x?{...x,value:normDate160(x.value)}:null}function n170(text,labels){let x=near170(text,labels,/(-?\d{1,3}(?:[ .\u00a0\u202f]\d{3})*(?:[,.]\d{2}))/);return x?{...x,value:num160(x.value)}:null}function period170(text){let a=String(text).split(/\n+/).map(clean170);for(let i=0;i<a.length;i++)if(/období|odečet|dodávk/i.test(a[i])){let q=a.slice(Math.max(0,i-1),i+2).join(' '),ds=[...q.matchAll(/\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4}/g)].map(x=>normDate160(x[0]));if(ds.length>1)return{from:ds[0],to:ds[1],score:/zúčtovací|fakturační|vyúčtovací/i.test(q)?96:82,reason:'Obě data jsou u označení období.'}}return null}function fileFallback170(name){let n=String(name||''),compact=n.match(/vystaveno[_ -]?(\d{2})(\d{2})(\d{4})/i),dates=[...n.matchAll(/\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4}/g)].map(x=>normDate160(x[0])),num=(n.match(/(?:VS|číslo|cislo)[_ -]*(\d{6,})/i)||[])[1];return{invoiceNumber:num?{value:num,score:45,reason:'Odhad z názvu souboru.'}:null,issueDate:compact?{value:`${compact[3]}-${compact[2]}-${compact[1]}`,score:45,reason:'Odhad z názvu souboru.'}:dates.length===1?{value:dates[0],score:45,reason:'Odhad z názvu souboru.'}:null,periodFrom:dates.length>1?{value:dates[0],score:45,reason:'Odhad z názvu souboru.'}:null,periodTo:dates.length>1?{value:dates[1],score:45,reason:'Odhad z názvu souboru.'}:null}}function firstPage171(text){let t=String(text||''),m=t.match(/--- PAGE 1 ---([\s\S]*?)(?=--- PAGE 2 ---|$)/);return m?m[1]:t.split(/Strana\s+2\s+z\s+\d+/i)[0]}function exact171(text,re,kind='text'){let m=String(text||'').match(re);if(!m)return null;let v=m[1].trim();if(kind==='date')v=normDate160(v);if(kind==='number')v=num160(v);return{value:v,score:98,reason:'Hodnota byla nalezena u jednoznačného souhrnného popisku na první straně.'}}function summaryInvoice171(text,name){let p=firstPage171(text),out={};out.invoiceNumber=exact171(p,/(?:Evidenční\s+číslo\s+daňového\s+dokladu\s*-?\s*faktura|Číslo\s+faktury|Faktura\s+č\.?)\s*[:\-]?\s*(\d{6,})/i);let per=p.match(/Fakturované\s+období\s*[:\-]?\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})\s*(?:-|–|až|do)\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i);if(per){out.periodFrom={value:normDate160(per[1]),score:98,reason:'Začátek byl nalezen přímo ve fakturovaném období.'};out.periodTo={value:normDate160(per[2]),score:98,reason:'Konec byl nalezen přímo ve fakturovaném období.'}}out.issueDate=exact171(p,/Datum\s+vystavení\s*[:\-]?\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i,'date');out.dueDate=exact171(p,/Datum\s+splatnosti\s*[:\-]?\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i,'date');let water=p.match(/Fakt\.\s*vodné\s+(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d+)?)\s*m[³3]/i),gas=p.match(/(?:dodané\s+množství\s+plynu|spotřeba)\s*(?:v\s*)?(?:kWh|MWh|m[³3])?\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d+)?)/i);if(water)out.consumption={value:num160(water[1]),score:98,reason:'Spotřeba byla nalezena v souhrnném řádku Fakt. vodné.'};else if(gas)out.consumption={value:num160(gas[1]),score:94,reason:'Spotřeba byla nalezena v souhrnném řádku dodávky.'};out.totalCost=exact171(p,/Celkem\s+s\s+DPH\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i,'number');out.supplierAdvances=exact171(p,/Zahrnuté\s+zálohy\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i,'number');out.supplierBalance=exact171(p,/Celkem\s+k\s+úhradě\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i,'number');let supplier=p.match(/((?:[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^\n]{2,80}?)(?:,\s*)?(?:a\.\s*s\.|s\.\s*r\.\s*o\.|a\.s\.|s\.r\.o\.))/i);if(supplier)out.supplier={value:supplier[1].replace(/\s+/g,' ').trim(),score:96,reason:'Dodavatel byl nalezen v záhlaví první strany.'};out.invoiceNumber=out.invoiceNumber||fileFallback170(name).invoiceNumber;return out}function genericInvoice170(text,name){let b=parseInvoice160(text,name),f=fileFallback170(name),p=period170(firstPage171(text)),sum=summaryInvoice171(text,name),c={},set=(k,x)=>{if(x&&x.value!==''){b[k]=x.value;c[k]=x}};set('supplier',pick170(sum.supplier,b.supplier?{value:String(b.supplier).replace(/(a\.\s*s\.|s\.\s*r\.\s*o\.).*$/i,'$1').trim(),score:82,reason:'Dodavatel byl rozpoznán v dokumentu.'}:null));set('invoiceNumber',pick170(sum.invoiceNumber,near170(firstPage171(text),[/číslo\s+(?:faktury|dokladu)/i,/faktura\s*č/i,/variabilní\s+symbol/i,/\bVS\b/i],/([A-Z0-9][A-Z0-9\/-]{5,})/i),b.invoiceNumber?{value:b.invoiceNumber,score:88,reason:'Číslo bylo nalezeno ve struktuře dokladu.'}:null,f.invoiceNumber));set('periodFrom',pick170(sum.periodFrom,p?{value:p.from,score:p.score,reason:p.reason}:null,b.periodFrom?{value:b.periodFrom,score:88,reason:'Datum je v označeném období.'}:null,f.periodFrom));set('periodTo',pick170(sum.periodTo,p?{value:p.to,score:p.score,reason:p.reason}:null,b.periodTo?{value:b.periodTo,score:88,reason:'Datum je v označeném období.'}:null,f.periodTo));set('issueDate',pick170(sum.issueDate,d170(firstPage171(text),[/datum\s+vystavení/i,/vystaveno/i,/datum\s+vystavenia/i]),b.issueDate?{value:b.issueDate,score:90,reason:'Datum je u popisku vystavení.'}:null,f.issueDate));set('dueDate',pick170(sum.dueDate,d170(firstPage171(text),[/datum\s+splatnosti/i,/splatnost/i,/uhradit\s+do/i,/zaplaťte\s+do/i]),b.dueDate?{value:b.dueDate,score:82,reason:'Datum je u údaje o splatnosti.'}:null));let q=sum.consumption||near170(firstPage171(text),[/spotřeba/i,/odebrané\s+množství/i,/dodané\s+množství/i,/množství\s+vody/i,/fakturované\s+množství/i],/(\d{1,3}(?:[ .\u00a0\u202f]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ)/i);if(q){set('consumption',{...q,value:num160(q.value)});if(sum.consumption&&/Fakt\.\s*vodné/i.test(firstPage171(text)))b.consumptionUnit='m³';let m=String(firstPage171(text)).match(new RegExp(q.value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*(m³|m3|kWh|MWh|GJ)','i'));if(m)b.consumptionUnit=m[1].replace('m3','m³')}else if(b.consumption)set('consumption',{value:b.consumption,score:84,reason:'Spotřeba byla nalezena ve struktuře dokladu.'});set('totalCost',pick170(sum.totalCost,n170(firstPage171(text),[/celkem\s+k\s+úhradě/i,/částka\s+k\s+úhradě/i,/celkem\s+s\s+DPH/i,/celková\s+cena/i,/fakturovaná\s+částka/i]),b.totalCost?{value:b.totalCost,score:87,reason:'Částka je v souhrnu dokladu.'}:null));set('supplierAdvances',pick170(sum.supplierAdvances,n170(firstPage171(text),[/přijaté\s+platby/i,/zaplacené\s+zálohy/i,/uhrazené\s+zálohy/i,/zálohy\s+celkem/i]),b.supplierAdvances?{value:b.supplierAdvances,score:86,reason:'Zálohy jsou v souhrnu plateb.'}:null));let over=n170(firstPage171(text),[/přeplatek/i]),under=pick170(sum.supplierBalance,n170(firstPage171(text),[/nedoplatek/i,/doplatek/i]));if(over)over.value=String(-Math.abs(Number(over.value)));set('supplierBalance',pick170(over,under,b.supplierBalance?{value:b.supplierBalance,score:86,reason:'Výsledek je v souhrnu vyúčtování.'}:null));if(b.totalCost)set('allocationAmount',{value:b.totalCost,score:c.totalCost?.score||75,reason:'Částka k rozúčtování převzata z celkových nákladů.'});let t=Number(b.totalCost),a=Number(b.supplierAdvances),z=Number(b.supplierBalance);if(t&&a&&Number.isFinite(z)&&Math.abs((t-a)-z)>1)['totalCost','supplierAdvances','supplierBalance'].forEach(k=>{if(c[k]){c[k].score=Math.min(c[k].score,65);c[k].reason='Částky nesouhlasí s kontrolním výpočtem.'}});b._confidence=c;return b}const genericInvoiceBase172=genericInvoice170;genericInvoice170=function(text,name){let d=genericInvoiceBase172(text,name),p=firstPage171(text);if(!/VYÚČTOVÁNÍ\s+DODÁVKY\s+PLYNU/i.test(p))return d;let c=d._confidence||{},set=(k,v,reason)=>{if(v==null||v==='')return;d[k]=String(v);c[k]={value:String(v),score:99,reason}};let inv=p.match(/VYÚČTOVÁNÍ\s+DODÁVKY\s+PLYNU[\s*]*č\.\s*(\d{6,})/i);if(inv)set('invoiceNumber',inv[1],'Číslo je v záhlaví vyúčtování, nikoli ve variabilním symbolu přeplatku.');let per=p.match(/za\s+zúčtovací\s+období\s*:\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})\s*[-–]\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i);if(per){set('periodFrom',normDate160(per[1]),'Začátek je přímo v záhlaví zúčtovacího období.');set('periodTo',normDate160(per[2]),'Konec je přímo v záhlaví zúčtovacího období.')}let issue=p.match(/Datum\s+vystavení\s*:\s*(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i);if(issue)set('issueDate',normDate160(issue[1]),'Datum je přímo v záhlaví vyúčtování.');let use=p.match(/dodané\s+množství\s+plynu\s+v\s+kWh[^\d]*(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d+)?)/i);if(use){set('consumption',num160(use[1]),'Spotřeba je v rekapitulaci zúčtovacího období.');d.consumptionUnit='kWh'}let cost=p.match(/celková\s+cena\s+plynu\s+a\s+ostatních\s+produktů\s+(?!\(bez\s*DPH\))(-?\d{1,3}(?:[ .]\d{3})*,\d{2})/i);if(cost){set('totalCost',num160(cost[1]),'Použita je celková cena včetně DPH.');set('allocationAmount',num160(cost[1]),'Částka k rozúčtování odpovídá celkovým nákladům včetně DPH.')}let adv=p.match(/přijaté\s+platby\s+celkem\s*(-?\d{1,3}(?:[ .]\d{3})*,\d{2})/i);if(adv)set('supplierAdvances',Math.abs(Number(num160(adv[1]))),'Přijaté zálohy se evidují jako kladná částka.');let over=p.match(/PŘEPLATEK\s+(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);if(over)set('supplierBalance',-Math.abs(Number(num160(over[1]))),'Přeplatek se eviduje jako záporná hodnota.');set('supplier','innogy Energie, s.r.o.','Dodavatel je uveden u popisku Obchodník.');d.dueDate='';delete c.dueDate;d._confidence=c;return d};function state170(x){if(!x)return{cls:'missing',label:'Nenalezeno'};if(x.score>=85)return{cls:'high',label:'Ověřeno'};if(x.score>=60)return{cls:'medium',label:'Zkontrolovat'};return{cls:'low',label:'Nejisté'}}function showConfidence170(form,data){form.querySelectorAll('.confidence170').forEach(x=>x.remove());let keys=['supplier','invoiceNumber','periodFrom','periodTo','issueDate','dueDate','consumption','totalCost','supplierAdvances','supplierBalance','allocationAmount'],tot={high:0,medium:0,low:0,missing:0};for(const k of keys){let el=form.elements[k],info=data._confidence?.[k],st=state170(info);tot[st.cls]++;let field=el?.closest('.field'),label=field?.querySelector('label');if(!label)continue;let tag=document.createElement('button');tag.type='button';tag.className=`confidence170 ${st.cls}`;tag.textContent=st.label;tag.title=info?.reason||'Údaj nebyl nalezen.';tag.onclick=()=>toast(tag.title);label.append(' ',tag)}let box=document.getElementById('invoiceImportStatus160');if(box)box.innerHTML=`<strong>${tot.low||tot.missing?'Vytěžení neúplné':tot.medium?'Vytěžení vyžaduje kontrolu':'Vytěžení úspěšné'}</strong><br>${tot.high} ověřeno, ${tot.medium} zkontrolovat, ${tot.low} nejisté, ${tot.missing} nenalezeno.`}async function loadTess160(){if(window.Tesseract)return window.Tesseract;await new Promise((ok,no)=>{let x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.min.js';x.onload=ok;x.onerror=no;document.head.appendChild(x)});return window.Tesseract}async function ocr160(src,status){let T=await loadTess160(),w=await T.createWorker('ces+eng',1,{logger:m=>{if(m.status==='recognizing text')status.textContent=`OCR ${Math.round((m.progress||0)*100)} %`}}),r=await w.recognize(src);await w.terminate();return r.data.text||''}async function extractInvoice160(file,status){if(file.type!=='application/pdf')return ocr160(file,status);status.textContent='Načítám PDF…';let P=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';let pdf=await P.getDocument({data:await file.arrayBuffer()}).promise,text='';for(let i=1;i<=Math.min(pdf.numPages,8);i++){let page=await pdf.getPage(i),c=await page.getTextContent(),rows=new Map();for(const it of c.items){let y=Math.round(it.transform?.[5]||0),key=[...rows.keys()].find(k=>Math.abs(k-y)<=2)??y;if(!rows.has(key))rows.set(key,[]);rows.get(key).push({x:it.transform?.[4]||0,s:it.str})}text+=`\n--- PAGE ${i} ---\n`+[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,v])=>v.sort((a,b)=>a.x-b.x).map(z=>z.s).join(' ')).join('\n')}if(text.replace(/\s/g,'').length>80)return text;text='';for(let i=1;i<=Math.min(pdf.numPages,3);i++){status.textContent=`OCR stránky ${i}…`;let page=await pdf.getPage(i),v=page.getViewport({scale:1.5}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;text+='\n'+await ocr160(c,status)}return text}function setInvoiceField162(form,name,value){let el=form.elements[name];if(!el||value===''||value==null)return;el.value=String(value);el._sync154?.();el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(el.type==='date')el._sync154?.()}function applyInvoice160(form,d,text){for(const[k,v]of Object.entries(d))setInvoiceField162(form,k,v);if(form.elements.confirmed)form.elements.confirmed.checked=false;syncEnhanced154(form);let r=document.getElementById('invoiceRawText160'),w=document.getElementById('invoiceTextWrap160');if(r){r.value=text;w.hidden=false}if(d.fileName&&form.elements.note&&!form.elements.note.value)form.elements.note.value=`Načteno z dokumentu: ${d.fileName}. Údaje zkontrolujte.`}document.addEventListener('click',e=>{let b=e.target.closest('[data-invoice-import160]');if(b){e.preventDefault();document.getElementById('invoiceFile160')?.click()}});document.addEventListener('change',async e=>{if(e.target.id!=='invoiceFile160')return;let f=e.target.files?.[0],status=document.getElementById('invoiceImportStatus160'),form=e.target.closest('form');if(!f||!form)return;try{status.textContent='Zpracovávám dokument…';let text=await extractInvoice160(f,status);if(!text.trim())throw Error('Text nebyl rozpoznán.');let data=genericInvoice170(text,f.name);applyInvoice160(form,data,text);showConfidence170(form,data)}catch(err){status.textContent='Načtení se nezdařilo: '+(err.message||err)}finally{e.target.value=''}});async function editInvoice150(type,id){let x=id?await get('serviceInvoices',id):{serviceType:type,supplier:'',invoiceNumber:'',periodFrom:'',periodTo:'',issueDate:'',dueDate:'',consumption:'',consumptionUnit:type==='water'?'m³':['heating','commonHeating'].includes(type)?'kWh':'ks',totalCostCents:null,supplierAdvancesCents:null,supplierBalanceCents:null,allocationAmountCents:null,included:true,confirmed:false,note:''};openFeature150(id?'Upravit fakturu':`Přidat náklad – ${ruleServiceName155(type)}`,invoiceImportPanel160()+field150('supplier','Dodavatel','text',x.supplier)+field150('invoiceNumber','Číslo faktury','text',x.invoiceNumber)+field150('periodFrom','Období od','date',x.periodFrom)+field150('periodTo','Období do','date',x.periodTo)+field150('issueDate','Datum vystavení','date',x.issueDate)+field150('dueDate','Datum splatnosti','date',x.dueDate)+field150('consumption','Spotřeba','number',x.consumption)+field150('consumptionUnit','Jednotka','select',x.consumptionUnit,'m³|kWh|MWh|GJ|ks|měsíců')+field150('totalCost','Celkové náklady','number',x.totalCostCents==null?'':x.totalCostCents/100)+field150('supplierAdvances','Zálohy dodavateli','number',x.supplierAdvancesCents==null?'':x.supplierAdvancesCents/100)+field150('supplierBalance','Doplatek / přeplatek','number',x.supplierBalanceCents==null?'':x.supplierBalanceCents/100)+field150('allocationAmount','Částka k rozúčtování','number',x.allocationAmountCents==null?'':x.allocationAmountCents/100)+field150('included','Zahrnout do vyúčtování','checkbox',x.included)+field150('confirmed','Údaje zkontrolovány','checkbox',x.confirmed)+field150('note','Poznámka','textarea',x.note),async (fd,form)=>{let req=[['supplier','Vyplňte dodavatele.'],['invoiceNumber','Vyplňte číslo faktury.'],['periodFrom','Vyplňte začátek období.'],['periodTo','Vyplňte konec období.'],['totalCost','Vyplňte celkové náklady.'],['allocationAmount','Vyplňte částku k rozúčtování.']];let bad=false;for(const [n,msg] of req)if(!String(fd.get(n)||'').trim()){markError153(form.elements[n],msg);bad=true}if(bad){focusError153(form);return false}if(fd.get('periodTo')<fd.get('periodFrom')){markError153(form.elements.periodTo,'Konec období nesmí být před začátkem.');focusError153(form);return false}let invoiceType=type||x.serviceType,rules=(await allocationRulesAll156()).filter(q=>Number(q.propertyId)===Number(S.p)&&q.serviceType===invoiceType&&q.active),rule=rules.filter(q=>q.validFrom<=fd.get('periodTo')&&(!q.validTo||q.validTo>=fd.get('periodFrom'))).sort((a,b)=>(b.validFrom||'').localeCompare(a.validFrom||''))[0]||null;Object.assign(x,{uuid:x.uuid||uid(),settlementId:currentSettlement150.id,propertyId:S.p,serviceType:invoiceType,allocationRuleId:rule?.id||null,allocationMethodSnapshot:rule?.method||'Pravidlo bude určeno při výpočtu vyúčtování',allocationRuleFrom:rule?.validFrom||'',allocationRuleTo:rule?.validTo||'',rulePending:!rule,supplier:fd.get('supplier'),invoiceNumber:fd.get('invoiceNumber'),periodFrom:fd.get('periodFrom'),periodTo:fd.get('periodTo'),issueDate:fd.get('issueDate'),dueDate:fd.get('dueDate'),consumption:parseNum153(fd.get('consumption'))||0,consumptionUnit:fd.get('consumptionUnit'),totalCostCents:cents(parseNum153(fd.get('totalCost'))),supplierAdvancesCents:cents(parseNum153(fd.get('supplierAdvances'))),supplierBalanceCents:cents(parseNum153(fd.get('supplierBalance'))),allocationAmountCents:cents(parseNum153(fd.get('allocationAmount'))),included:fd.has('included'),confirmed:fd.has('confirmed'),note:fd.get('note'),updatedAt:new Date().toISOString()});let iid=await put('serviceInvoices',x);await buildParticipants150(iid,x);renderInvoices150()})}
-async function buildParticipants150(invoiceId,inv){let old=(await all('invoiceLeaseParticipants')).filter(x=>Number(x.invoiceId)===Number(invoiceId));for(const x of old)await del('invoiceLeaseParticipants',x.id);let leases=(await all('leases')).filter(x=>Number(x.propertyId)===Number(S.p));for(const l of leases){let ov=overlap150(l.startDate,l.endDate,inv.periodFrom,inv.periodTo);if(!ov)continue;let unit=await get('units',l.unitId),settings=(await all('leaseServiceSettings')).filter(x=>Number(x.leaseId)===Number(l.id)&&x.serviceType===inv.serviceType),included=settings.length?settings[settings.length-1].included:true;await put('invoiceLeaseParticipants',{uuid:uid(),invoiceId,leaseId:l.id,unitId:l.unitId,included,overlapFrom:ov.from,overlapTo:ov.to,overlapDays:ov.days,personCount:(await all('leaseOccupants')).filter(x=>Number(x.leaseId)===Number(l.id)&&occupantIncluded153(x,'water')).length,areaM2:+unit?.area||0,createdAt:new Date().toISOString()})}}
+async function commonShares159(inv){if(!['commonLighting','cleaning','elevator','waste','septic','otherCommon'].includes(inv.serviceType)||inv.allocationMethodSnapshot!=='Osoby × dny')return[];let units=(await all('units')).filter(u=>Number(u.propertyId)===Number(S.p)),leases=(await all('leases')).filter(l=>Number(l.propertyId)===Number(S.p)),occ=await all('leaseOccupants'),rows=[];for(const u of units){let weight=0;for(const l of leases.filter(x=>Number(x.unitId)===Number(u.id))){for(const o of occ.filter(x=>Number(x.leaseId)===Number(l.id)&&occupantIncluded153(x,inv.serviceType))){let q=overlap150(inv.periodFrom,inv.periodTo,o.validFrom||l.startDate,o.validTo||l.endDate);if(q)weight+=q.days}}rows.push({unit:u,weight})}let total=rows.reduce((a,x)=>a+x.weight,0),amount=inv.allocationAmountCents||0;return rows.filter(x=>x.weight>0).map(x=>({...x,amountCents:total?Math.round(amount*x.weight/total):0}))}
+async function renderInvoices150(){let rows=(await all('serviceInvoices')).filter(x=>Number(x.settlementId)===Number(currentSettlement150.id)),files=await all('invoiceFiles'),html='';for(const x of rows){let shares=await commonShares159(x),att=files.find(f=>Number(f.invoiceId)===Number(x.id));html+=`<article class="feature-card150" data-invoice-edit150="${x.id}"><div><h3>${E(ruleServiceName155(x.serviceType))}</h3><p>${fmt(x.periodFrom)} – ${fmt(x.periodTo)} • ${E(x.allocationMethodSnapshot||'Metoda neurčena')}</p><small>${moneyCents(x.allocationAmountCents)} • ${E(x.supplier||'Dodavatel neuveden')}</small>${att?`<span class="attachment-badge190">📎 ${E(att.fileName||'Příloha dokladu')}</span>`:''}${shares.length?`<div class="allocation-preview159">${shares.map(y=>`<span>${E(y.unit.name||y.unit.unitNumber||'Jednotka')}: ${moneyCents(y.amountCents)} (${y.weight} osobodnů)</span>`).join('')}</div>`:''}</div></article>`}let options=['commonHeating','commonLighting','cleaning','elevator','waste','septic','chimney','antenna','otherCommon'].map(t=>`<option value="${t}">${E(ruleServiceName155(t))}</option>`).join('');$('#settlementInvoices150').innerHTML=`<div class="common-toolbar159"><label>Společná služba<select id="commonService159">${options}</select></label><button type="button" data-add-common159>+ Přidat náklad</button></div><div class="feature-list150">${html||'<div class="item">Zatím nejsou přidané faktury.</div>'}</div>`}
+
+/* ============================================================================
+   v1.9.0: REFAKTOROVANÝ PARSER FAKTUR, UNIVERZÁLNÍ VÝBĚR HODNOT PRO VŠECHNA POLE,
+   ŽIVÝ NÁHLED PDF/FOTEK A ULOŽENÍ PŘÍLOHY DO INDEXEDDB (invoiceFiles)
+   ============================================================================ */
+
+let pdfLib190 = null;
+async function ensurePdfLib190() {
+  if (pdfLib190) return pdfLib190;
+  const P = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+  P.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+  pdfLib190 = P;
+  return P;
+}
+
+async function loadTess160() {
+  if (window.Tesseract) return window.Tesseract;
+  await new Promise((ok, no) => {
+    const x = document.createElement('script');
+    x.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.min.js';
+    x.onload = ok;
+    x.onerror = no;
+    document.head.appendChild(x);
+  });
+  return window.Tesseract;
+}
+
+async function ocr160(src, statusEl) {
+  const T = await loadTess160();
+  const w = await T.createWorker('ces+eng', 1, {
+    logger: m => {
+      if (m.status === 'recognizing text' && statusEl) {
+        statusEl.textContent = `OCR rozpoznávání textu: ${Math.round((m.progress || 0) * 100)} %`;
+      }
+    }
+  });
+  const r = await w.recognize(src);
+  await w.terminate();
+  return r.data.text || '';
+}
+
+function normDate160(v) {
+  const m = String(v || '').replace(/\s*([.\/-])\s*/g, '$1').match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);
+  if (!m) return '';
+  const d = m[1].padStart(2, '0'), mo = m[2].padStart(2, '0'), y = m[3];
+  const iso = `${y}-${mo}-${d}`;
+  const dt = new Date(iso + 'T12:00:00');
+  return dt.getFullYear() === +y && dt.getMonth() + 1 === +mo && dt.getDate() === +d ? iso : '';
+}
+
+function num160(v) {
+  const n = String(v ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.').replace(/[^\d.+-]/g, '');
+  return n && Number.isFinite(Number(n)) ? String(Number(n)) : '';
+}
+
+function invoiceNo1811(v) {
+  v = String(v || '').trim().replace(/^[\s:;,.]+|[\s:;,.]+$/g, '');
+  if (!/^[A-Z0-9][A-Z0-9\/-]{4,}$/i.test(v)) return '';
+  if (!/\d/.test(v)) return '';
+  if (/^\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4}$/.test(v)) return '';
+  if (/^CZ\d{8,}$/i.test(v)) return '';
+  if (/^(?:VARIABIL(?:N[IÍ])?|SYMBOL|DATUM|SPLATNOST|OBDOB[IÍ]|FAKTURA|DOKLAD|VYSTAVEN[IÍ]|ODB[EĚ]RATEL|DODAVATEL)$/i.test(v)) return '';
+  return v;
+}
+
+function cleanRawText190(text) {
+  return String(text || '').split('\n').filter(x => !x.startsWith('@@')).join('\n');
+}
+
+function parseLayoutItems190(text) {
+  return String(text || '').split('\n').filter(x => x.startsWith('@@')).map(x => {
+    let m = x.match(/^@@P(\d+),(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)@@(.*)$/);
+    if (m) return { page: +m[1], x: +m[2], y: +m[3], s: m[4].trim() };
+    m = x.match(/^@@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)@@(.*)$/);
+    return m ? { page: 1, x: +m[1], y: +m[2], s: m[3].trim() } : null;
+  }).filter(Boolean);
+}
+
+function firstPageText190(cleanText) {
+  const t = String(cleanText || '');
+  const m = t.match(/--- PAGE 1 ---([\s\S]*?)(?=--- PAGE 2 ---|$)/);
+  return (m ? m[1] : t.split(/Strana\s+2\s+z\s+\d+/i)[0]).replace(/\u00a0/g, ' ');
+}
+
+function fileFallback170(name) {
+  const n = String(name || '');
+  const compact = n.match(/vystaveno[_ -]?(\d{2})(\d{2})(\d{4})/i);
+  const dates = [...n.matchAll(/\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4}/g)].map(x => normDate160(x[0])).filter(Boolean);
+  const num = (n.match(/(?:VS|číslo|cislo|faktura)[_ -]*([A-Z0-9-]{5,})/i) || [])[1];
+  return {
+    invoiceNumber: num && invoiceNo1811(num) ? { value: invoiceNo1811(num), score: 50, reason: 'Odhad z názvu souboru.' } : null,
+    issueDate: compact ? { value: `${compact[3]}-${compact[2]}-${compact[1]}`, score: 50, reason: 'Odhad z názvu souboru.' } : dates.length === 1 ? { value: dates[0], score: 50, reason: 'Odhad z názvu souboru.' } : null,
+    periodFrom: dates.length > 1 ? { value: dates[0], score: 50, reason: 'Odhad z názvu souboru.' } : null,
+    periodTo: dates.length > 1 ? { value: dates[1], score: 50, reason: 'Odhad z názvu souboru.' } : null
+  };
+}
+
+/* Declarative supplier extraction profiles */
+const SUPPLIER_PROFILES190 = [
+  {
+    id: 'innogy',
+    match: /innogy\s+Energie|49903209|VYÚČTOVÁNÍ\s+DODÁVKY\s+PLYNU/i,
+    supplierName: 'innogy Energie, s.r.o.',
+    expectedService: 'heating',
+    extract(p) {
+      const out = {};
+      const inv = p.match(/VYÚČTOVÁNÍ\s+DODÁVKY\s+PLYNU[\s*]*č\.\s*(\d{6,})/i);
+      if (inv) out.invoiceNumber = { value: inv[1], score: 99, reason: 'Číslo vyúčtování innogy v záhlaví dokladu.' };
+      const per = p.match(/za\s+zúčtovací\s+období\s*:\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
+      if (per) {
+        out.periodFrom = { value: normDate160(per[1]), score: 99, reason: 'Začátek zúčtovacího období innogy.' };
+        out.periodTo = { value: normDate160(per[2]), score: 99, reason: 'Konec zúčtovacího období innogy.' };
+      }
+      const issue = p.match(/Datum\s+vystavení\s*:\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
+      if (issue) out.issueDate = { value: normDate160(issue[1]), score: 99, reason: 'Datum vystavení v záhlaví vyúčtování innogy.' };
+      const use = p.match(/dodané\s+množství\s+plynu\s+v\s+kWh[^\d]*(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d+)?)/i);
+      if (use) {
+        out.consumption = { value: num160(use[1]), score: 99, reason: 'Spotřeba plynu v kWh z rekapitulace.' };
+        out.consumptionUnit = 'kWh';
+      }
+      const cost = p.match(/celková\s+cena\s+plynu\s+a\s+ostatních\s+produktů\s+(?!\(bez\s*DPH\))(-?\d{1,3}(?:[ .]\d{3})*,\d{2})/i);
+      if (cost) out.totalCost = { value: num160(cost[1]), score: 99, reason: 'Celková cena plynu včetně DPH.' };
+      const adv = p.match(/přijaté\s+platby\s+celkem\s*(-?\d{1,3}(?:[ .]\d{3})*,\d{2})/i);
+      if (adv) out.supplierAdvances = { value: String(Math.abs(Number(num160(adv[1])))), score: 99, reason: 'Přijaté zálohy z rekapitulace plateb.' };
+      const over = p.match(/PŘEPLATEK\s+(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);
+      const under = p.match(/NEDOPLATEK\s+(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);
+      if (over) out.supplierBalance = { value: String(-Math.abs(Number(num160(over[1])))), score: 99, reason: 'Přeplatek innogy (evidován se znaménkem mínus).' };
+      else if (under) out.supplierBalance = { value: num160(under[1]), score: 99, reason: 'Nedoplatek innogy k úhradě.' };
+      return out;
+    }
+  },
+  {
+    id: 'scvk',
+    match: /Severočeské\s+vodovody|49099451|SčVK/i,
+    supplierName: 'Severočeské vodovody a kanalizace, a.s.',
+    expectedService: 'water',
+    extract(p) {
+      const out = {};
+      const inv = p.match(/(?:Evidenční\s+číslo\s+daňového\s+dokladu\s*-?\s*faktura|Evidenční\s+číslo\s+daňového\s+dokladu)[\s\S]{0,180}?\b(\d{8,})\b/i);
+      if (inv) out.invoiceNumber = { value: inv[1], score: 99, reason: 'Evidenční číslo daňového dokladu SčVK.' };
+      const per = p.match(/Fakturované\s+období\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
+      if (per) {
+        out.periodFrom = { value: normDate160(per[1]), score: 99, reason: 'Začátek fakturovaného období SčVK.' };
+        out.periodTo = { value: normDate160(per[2]), score: 99, reason: 'Konec fakturovaného období SčVK.' };
+      }
+      const issue = p.match(/Datum\s+vystavení\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
+      if (issue) out.issueDate = { value: normDate160(issue[1]), score: 98, reason: 'Datum vystavení dokladu SčVK.' };
+      const due = p.match(/Datum\s+splatnosti\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
+      if (due) out.dueDate = { value: normDate160(due[1]), score: 98, reason: 'Datum splatnosti dokladu SčVK.' };
+      const water = p.match(/Fakt\.\s*vodné\s+(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d+)?)\s*m[³3]/i);
+      if (water) {
+        out.consumption = { value: num160(water[1]), score: 98, reason: 'Fakturované vodné v m³.' };
+        out.consumptionUnit = 'm³';
+      }
+      const cost = p.match(/Celkem\s+s\s+DPH\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);
+      if (cost) out.totalCost = { value: num160(cost[1]), score: 98, reason: 'Celkem s DPH ze souhrnu SčVK.' };
+      const adv = p.match(/Zahrnuté\s+zálohy\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);
+      if (adv) out.supplierAdvances = { value: num160(adv[1]), score: 98, reason: 'Zahrnuté zálohy SčVK.' };
+      const bal = p.match(/Celkem\s+k\s+úhradě\s*[:\-]?\s*(-?\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);
+      if (bal) out.supplierBalance = { value: num160(bal[1]), score: 98, reason: 'Celkem k úhradě / saldo SčVK.' };
+      return out;
+    }
+  },
+  {
+    id: 'cez',
+    match: /ČEZ\s+Prodej|27232433|ČEZ\s+Distribuce|24729035/i,
+    supplierName: 'ČEZ Prodej, a.s.',
+    expectedService: 'electricity',
+    extract(p) {
+      const out = {};
+      const inv = p.match(/(?:Číslo\s+daňového\s+dokladu|Číslo\s+dokladu|Faktura\s+č\.?)\s*[:\-]?\s*([A-Z0-9-]{6,})/i);
+      if (inv && invoiceNo1811(inv[1])) out.invoiceNumber = { value: invoiceNo1811(inv[1]), score: 97, reason: 'Číslo dokladu ČEZ.' };
+      const per = p.match(/(?:Fakturační|Zúčtovací)\s+období\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
+      if (per) {
+        out.periodFrom = { value: normDate160(per[1]), score: 97, reason: 'Začátek fakturačního období ČEZ.' };
+        out.periodTo = { value: normDate160(per[2]), score: 97, reason: 'Konec fakturačního období ČEZ.' };
+      }
+      const cost = p.match(/(?:Celkem\s+za\s+elektřinu\s+s\s+DPH|Celkem\s+s\s+DPH)\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*,\d{2})/i);
+      if (cost) out.totalCost = { value: num160(cost[1]), score: 96, reason: 'Celková částka s DPH ČEZ.' };
+      const adv = p.match(/(?:Zaplacené\s+zálohy|Uhrazené\s+zálohy|Přijaté\s+platby)\s*[:\-]?\s*(-?\d{1,3}(?:[ .]\d{3})*,\d{2})/i);
+      if (adv) out.supplierAdvances = { value: String(Math.abs(Number(num160(adv[1])))), score: 96, reason: 'Zaplacené zálohy ČEZ.' };
+      return out;
+    }
+  },
+  {
+    id: 'eon',
+    match: /E\.ON\s+Energie|26078201/i,
+    supplierName: 'E.ON Energie, a.s.',
+    expectedService: 'electricity',
+    extract() { return {}; }
+  },
+  {
+    id: 'ppas',
+    match: /Pražská\s+plynárenská|27405692/i,
+    supplierName: 'Pražská plynárenská, a.s.',
+    expectedService: 'heating',
+    extract() { return {}; }
+  },
+  {
+    id: 'pvk',
+    match: /Pražské\s+vodovody\s+a\s+kanalizace|25656635/i,
+    supplierName: 'Pražské vodovody a kanalizace, a.s.',
+    expectedService: 'water',
+    extract() { return {}; }
+  },
+  {
+    id: 'pre',
+    match: /Pražská\s+energetika|27376516/i,
+    supplierName: 'Pražská energetika, a.s.',
+    expectedService: 'electricity',
+    extract() { return {}; }
+  },
+  {
+    id: 'veolia',
+    match: /Veolia\s+Energie|45193410/i,
+    supplierName: 'Veolia Energie ČR, a.s.',
+    expectedService: 'heating',
+    extract() { return {}; }
+  }
+];
+
+/* Positional lookup: checks below label (same column) and right of label (same row) */
+function positionalLookup190(items, labelRe, valueRe, validator = v => v, page = 1) {
+  const pageItems = items.filter(i => (i.page || 1) === page);
+  for (const l of pageItems.filter(i => labelRe.test(i.s))) {
+    // 1. Directly below in the same column
+    const below = pageItems
+      .filter(i => i !== l && Math.abs(i.x - l.x) <= 125 && l.y - i.y >= 3 && l.y - i.y <= 75)
+      .sort((a, b) => Math.abs(a.x - l.x) - Math.abs(b.x - l.x) || Math.abs((l.y - 20) - a.y) - Math.abs((l.y - 20) - b.y));
+    for (const cand of below) {
+      const m = cand.s.match(valueRe);
+      const val = m && validator(m[1] || m[0]);
+      if (val) return { value: val, score: 96, reason: `Hodnota nalezena pod popiskem „${l.s}“.` };
+    }
+    // 2. To the right on the same horizontal row
+    const right = pageItems
+      .filter(i => i !== l && Math.abs(i.y - l.y) <= 6 && i.x > l.x && i.x - l.x <= 320)
+      .sort((a, b) => a.x - b.x);
+    for (const cand of right) {
+      const m = cand.s.match(valueRe);
+      const val = m && validator(m[1] || m[0]);
+      if (val) return { value: val, score: 94, reason: `Hodnota nalezena vpravo od popisku „${l.s}“.` };
+    }
+  }
+  return null;
+}
+
+function lineNearLookup190(text, labelRes, valueRe, transform = v => v) {
+  const lines = String(text || '').split(/\n+/).map(s => s.replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
+  let best = null;
+  for (let i = 0; i < lines.length; i++) {
+    for (const re of labelRes) {
+      const lm = lines[i].match(re);
+      if (!lm) continue;
+      const samples = [
+        [lines[i].slice((lm.index || 0) + lm[0].length), 93, 'Hodnota je na stejném řádku za popiskem.'],
+        [lines[i + 1] || '', 82, 'Hodnota je na řádku pod popiskem.'],
+        [lines[i - 1] || '', 66, 'Hodnota je na řádku nad popiskem.']
+      ];
+      for (const [sample, score, reason] of samples) {
+        const m = sample.match(valueRe);
+        if (m) {
+          const val = transform(m[1] || m[0]);
+          if (val && (!best || score > best.score)) best = { value: val, score, reason };
+        }
+      }
+    }
+  }
+  return best;
+}
+
+function pickBestCandidate190(...candidates) {
+  return candidates.filter(c => c && c.value !== '' && c.value != null).sort((a, b) => b.score - a.score)[0] || null;
+}
+
+function genericLabelExtract190(page1, fullText, items, fileName) {
+  const fb = fileFallback170(fileName);
+  const dateRe = /(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/;
+  const amountRe = /(-?\d{1,3}(?:[ .\u00a0\u202f]\d{3})*,\d{2})/;
+  const codeRe = /([A-Z0-9][A-Z0-9\/-]{4,})/i;
+
+  // Supplier
+  const supplierMatch =
+    page1.match(/DODAVATEL\s*[:\-]?\s*([^\n]+(?:s\.r\.o\.|a\.s\.|spol\.\s*s\s*r\.o\.|v\.o\.s\.|družstvo))/i) ||
+    page1.match(/((?:[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^\n]{2,75}?)(?:,\s*)?(?:a\.\s*s\.|s\.\s*r\.\s*o\.|a\.s\.|s\.r\.o\.|spol\.\s*s\s*r\.o\.))/i);
+  const supplier = supplierMatch
+    ? { value: supplierMatch[1].replace(/\s+/g, ' ').trim(), score: 88, reason: 'Obchodní firma dodavatele na první straně.' }
+    : null;
+
+  // Invoice number
+  const invoiceNumber = pickBestCandidate190(
+    positionalLookup190(items, /^(?:Č[IÍ]SLO FAKTURY|EVIDENČN[IÍ] Č[IÍ]SLO (?:DAŇOV[EÉ]HO )?DOKLADU|DAŇOV[ÝY] DOKLAD Č\.?)$/i, codeRe, invoiceNo1811),
+    lineNearLookup190(page1, [/(?:číslo\s+faktury|faktura\s*č\.?|daňový\s+doklad\s*č\.?|evidenční\s+číslo(?:\s+daňového\s+dokladu)?|číslo\s+dokladu|invoice\s*(?:no\.?|number))/i], codeRe, invoiceNo1811),
+    fb.invoiceNumber
+  );
+
+  // Billing period
+  let periodFrom = null, periodTo = null;
+  const posPeriod = positionalLookup190(items, /^(?:Zúčtovací|Fakturační|Fakturované)\s+období$/i, /(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}\s*[-–]\s*\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/);
+  if (posPeriod) {
+    const ds = posPeriod.value.match(/\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}/g) || [];
+    if (ds[0]) periodFrom = { value: normDate160(ds[0]), score: 96, reason: 'Začátek období v poli Zúčtovací/Fakturační období.' };
+    if (ds[1]) periodTo = { value: normDate160(ds[1]), score: 96, reason: 'Konec období v poli Zúčtovací/Fakturační období.' };
+  }
+  if (!periodFrom || !periodTo) {
+    const perRe = page1.match(/(?:zúčtovací\s+období|fakturační\s+období|fakturované\s+období|za\s+období|období\s+dodávky)\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*(?:-|–|až|do)\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
+    if (perRe) {
+      periodFrom = periodFrom || { value: normDate160(perRe[1]), score: 94, reason: 'Začátek zúčtovacího období v textu.' };
+      periodTo = periodTo || { value: normDate160(perRe[2]), score: 94, reason: 'Konec zúčtovacího období v textu.' };
+    }
+  }
+  periodFrom = pickBestCandidate190(periodFrom, fb.periodFrom);
+  periodTo = pickBestCandidate190(periodTo, fb.periodTo);
+
+  // Issue & Due dates
+  const issueDate = pickBestCandidate190(
+    positionalLookup190(items, /^Datum\s+vystavení$/i, dateRe, normDate160),
+    lineNearLookup190(page1, [/datum\s+vystavení/i, /vystaveno\s+dne/i, /vystaveno/i], dateRe, normDate160),
+    fb.issueDate
+  );
+  const dueDate = pickBestCandidate190(
+    positionalLookup190(items, /^Datum\s+splatnosti$/i, dateRe, normDate160),
+    lineNearLookup190(page1, [/datum\s+splatnosti/i, /splatnost/i, /uhradit\s+do/i, /zaplaťte\s+do/i], dateRe, normDate160)
+  );
+
+  // Consumption
+  let consumption = null, consumptionUnit = '';
+  const qtyMatch = page1.match(/(\d{1,3}(?:[ .\u00a0]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|měsíců)/i);
+  if (qtyMatch) {
+    consumption = { value: num160(qtyMatch[1]), score: 86, reason: 'Množství s jednotkou nalezeno na první straně.' };
+    consumptionUnit = qtyMatch[2].replace('m3', 'm³');
+  }
+
+  // Financials
+  const totalCost = pickBestCandidate190(
+    positionalLookup190(items, /^(?:ČÁSTKA K ÚHRADĚ|CELKEM S DPH|CELKOVÁ CENA)$/i, amountRe, num160),
+    lineNearLookup190(page1, [/celkem\s+s\s+DPH/i, /celková\s+cena(?!\s*\(bez\s*DPH\))/i, /částka\s+k\s+úhradě/i, /fakturovaná\s+částka/i, /souhrn\s+částek\s+celkem/i], amountRe, num160)
+  );
+  const supplierAdvances = lineNearLookup190(page1, [/přijaté\s+platby/i, /zaplacené\s+zálohy/i, /uhrazené\s+zálohy/i, /zahrnuté\s+zálohy/i, /zálohy\s+celkem/i], amountRe, v => String(Math.abs(Number(num160(v)))));
+  const over = lineNearLookup190(page1, [/přeplatek/i], amountRe, v => String(-Math.abs(Number(num160(v)))));
+  const under = lineNearLookup190(page1, [/nedoplatek/i, /doplatek/i], amountRe, num160);
+  const supplierBalance = pickBestCandidate190(over, under);
+
+  return {
+    supplier,
+    invoiceNumber,
+    periodFrom,
+    periodTo,
+    issueDate,
+    dueDate,
+    consumption,
+    consumptionUnit,
+    totalCost,
+    supplierAdvances,
+    supplierBalance
+  };
+}
+
+async function applyLearnedRules190(cleanText, data, confidence) {
+  const learned = await setting('learnedInvoiceRules190');
+  if (!learned || typeof learned !== 'object') return;
+  const supplierKey = (data.supplier || '').trim().toLocaleLowerCase('cs-CZ');
+  const ruleSet = supplierKey ? learned[supplierKey] : null;
+  if (!ruleSet) return;
+  for (const [field, hint] of Object.entries(ruleSet)) {
+    if (!hint?.labelPrefix) continue;
+    const escaped = hint.labelPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const lines = cleanText.split(/\n+/);
+    const idx = lines.findIndex(l => new RegExp(escaped, 'i').test(l));
+    if (idx < 0) continue;
+    const windowText = [lines[idx], lines[idx + 1] || ''].join(' ');
+    if (['periodFrom', 'periodTo', 'issueDate', 'dueDate'].includes(field)) {
+      const m = windowText.match(/\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}/g);
+      const picked = m ? normDate160(m[hint.dateIndex || 0]) : '';
+      if (picked && !data[field]) {
+        data[field] = picked;
+        confidence[field] = { value: picked, score: 92, reason: `Načteno podle dříve uložené volby pro dodavatele (${hint.labelPrefix}).` };
+      }
+    } else if (['totalCost', 'supplierAdvances', 'supplierBalance', 'allocationAmount', 'consumption'].includes(field)) {
+      const m = windowText.match(/-?\d{1,3}(?:[\s\u00a0]\d{3})*,\d{2}/);
+      const picked = m ? num160(m[0]) : '';
+      if (picked && !data[field]) {
+        data[field] = picked;
+        confidence[field] = { value: picked, score: 92, reason: `Načteno podle dříve uložené volby pro dodavatele (${hint.labelPrefix}).` };
+      }
+    }
+  }
+}
+
+function collectAllCandidates190(cleanText, existingInvoices = []) {
+  const lines = String(cleanText || '').split(/\n+/).map(s => s.replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
+  const dates = [], amounts = [], codes = [], quantities = [], suppliers = [], ranges = [];
+  const seenDate = new Set(), seenAmt = new Set(), seenCode = new Set(), seenQty = new Set(), seenSup = new Set(), seenRange = new Set();
+
+  // Existing suppliers from DB as helpful suggestions
+  for (const inv of existingInvoices) {
+    const s = String(inv.supplier || '').trim();
+    if (s && !seenSup.has(s.toLowerCase())) {
+      seenSup.add(s.toLowerCase());
+      suppliers.push({ value: s, label: s, context: 'Dříve použitý dodavatel v aplikaci', preferred: false });
+    }
+  }
+
+  for (const line of lines) {
+    // 1. Date ranges (Od - Do)
+    for (const m of line.matchAll(/(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/g)) {
+      const d1 = normDate160(m[1]), d2 = normDate160(m[2]);
+      if (d1 && d2 && !seenRange.has(`${d1}|${d2}`)) {
+        seenRange.add(`${d1}|${d2}`);
+        ranges.push({ from: d1, to: d2, label: `${fmt(d1)} – ${fmt(d2)}`, context: line.slice(0, 95) });
+      }
+    }
+
+    // 2. Single dates
+    for (const m of line.matchAll(/\b(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\b/g)) {
+      const iso = normDate160(m[1]);
+      if (!iso) continue;
+      const key = `${iso}|${line.slice(0, 35)}`;
+      if (seenDate.has(key)) continue;
+      seenDate.add(key);
+      const preferred = /vystaven|splatnost|obdob|od|do/i.test(line);
+      dates.push({ value: iso, label: fmt(iso), context: line.slice(0, 95), preferred });
+    }
+
+    // 3. Monetary amounts
+    for (const m of line.matchAll(/(-?\b\d{1,3}(?:[\s\u00a0]\d{3})*,\d{2})\b/g)) {
+      const val = num160(m[1]);
+      if (val === '' || Number(val) === 0) continue;
+      const key = `${val}|${line.slice(0, 35)}`;
+      if (seenAmt.has(key)) continue;
+      seenAmt.add(key);
+      const preferred = /celkem|úhrad|cena|záloh|platb|přeplat|nedoplat|dph/i.test(line);
+      const formatted = Number(val).toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Kč';
+      amounts.push({ value: val, label: formatted, context: line.slice(0, 95), preferred });
+    }
+
+    // 4. Document / Invoice numbers & codes
+    for (const m of line.matchAll(/\b([A-Z0-9][A-Z0-9\/-]{4,})\b/ig)) {
+      const code = invoiceNo1811(m[1]);
+      if (!code || seenCode.has(code)) continue;
+      seenCode.add(code);
+      const preferred = /fakt|doklad|evidenč|vyúčtov|variabil|vs|číslo/i.test(line);
+      codes.push({ value: code, label: code, context: line.slice(0, 95), preferred });
+    }
+
+    // 5. Quantities with units
+    for (const m of line.matchAll(/(\d{1,3}(?:[\s\u00a0]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|ks|měsíců)\b/ig)) {
+      const val = num160(m[1]);
+      const unit = m[2].replace('m3', 'm³');
+      if (!val) continue;
+      const key = `${val}|${unit}`;
+      if (seenQty.has(key)) continue;
+      seenQty.add(key);
+      quantities.push({ value: val, unit, label: `${formatLocaleNumber154(val)} ${unit}`, context: line.slice(0, 95), preferred: true });
+    }
+
+    // 6. Supplier candidates
+    if (/(?:s\.r\.o\.|a\.s\.|spol\.\s*s\s*r\.o\.|v\.o\.s\.|družstvo|město|obec)/i.test(line) && line.length <= 90) {
+      const cleanSup = line.replace(/^(?:Dodavatel|Obchodník)\s*[:\-]?\s*/i, '').trim();
+      if (cleanSup && !seenSup.has(cleanSup.toLowerCase())) {
+        seenSup.add(cleanSup.toLowerCase());
+        suppliers.push({ value: cleanSup, label: cleanSup, context: 'Nalezeno v textu dokladu', preferred: true });
+      }
+    }
+  }
+
+  const sortPref = arr => arr.sort((a, b) => Number(b.preferred) - Number(a.preferred));
+  return {
+    dates: sortPref(dates),
+    ranges,
+    amounts: sortPref(amounts),
+    codes: sortPref(codes),
+    quantities,
+    suppliers: sortPref(suppliers),
+    lines
+  };
+}
+
+async function runInvoiceExtraction190(rawText, fileName, expectedServiceType) {
+  const cleanText = cleanRawText190(rawText);
+  const items = parseLayoutItems190(rawText);
+  const page1 = firstPageText190(cleanText);
+  const confidence = {};
+  const data = {
+    supplier: '',
+    invoiceNumber: '',
+    periodFrom: '',
+    periodTo: '',
+    issueDate: '',
+    dueDate: '',
+    consumption: '',
+    consumptionUnit: '',
+    totalCost: '',
+    supplierAdvances: '',
+    supplierBalance: '',
+    allocationAmount: '',
+    fileName
+  };
+
+  const setField = (k, cand) => {
+    if (!cand || cand.value === '' || cand.value == null) return;
+    data[k] = String(cand.value);
+    confidence[k] = { value: String(cand.value), score: cand.score || 85, reason: cand.reason || 'Rozpoznáno z dokladu.' };
+  };
+
+  // Step 1: Generic extraction as baseline
+  const base = genericLabelExtract190(page1, cleanText, items, fileName);
+  for (const k of ['supplier', 'invoiceNumber', 'periodFrom', 'periodTo', 'issueDate', 'dueDate', 'consumption', 'totalCost', 'supplierAdvances', 'supplierBalance']) {
+    setField(k, base[k]);
+  }
+  if (base.consumptionUnit) data.consumptionUnit = base.consumptionUnit;
+
+  // Step 2: Supplier profile override (higher accuracy for known utilities)
+  const profile = SUPPLIER_PROFILES190.find(p => p.match.test(page1 + ' ' + fileName)) || null;
+  if (profile) {
+    setField('supplier', { value: profile.supplierName, score: 99, reason: 'Dodavatel identifikován podle profilu.' });
+    const spec = profile.extract(page1, cleanText, items);
+    for (const [k, val] of Object.entries(spec)) {
+      if (k === 'consumptionUnit') { data.consumptionUnit = val; continue; }
+      setField(k, val);
+    }
+    if (profile.id === 'innogy' && Number(data.supplierBalance) < 0) {
+      data.dueDate = '';
+      delete confidence.dueDate;
+    }
+  }
+
+  // Step 3: User-learned rules from previous manual selections
+  await applyLearnedRules190(cleanText, data, confidence);
+
+  // Step 4: Allocation amount defaults to totalCost
+  if (data.totalCost) {
+    setField('allocationAmount', {
+      value: data.totalCost,
+      score: confidence.totalCost?.score || 85,
+      reason: 'Částka k rozúčtování převzata z celkových nákladů.'
+    });
+  }
+
+  // Step 5: Cross-field arithmetic validation (totalCost - advances == balance)
+  const t = Number(data.totalCost), a = Number(data.supplierAdvances), z = Number(data.supplierBalance);
+  if (data.totalCost !== '' && data.supplierAdvances !== '' && data.supplierBalance !== '' && Number.isFinite(t) && Number.isFinite(a) && Number.isFinite(z)) {
+    if (Math.abs((t - a) - z) > 1.0) {
+      ['totalCost', 'supplierAdvances', 'supplierBalance'].forEach(k => {
+        if (confidence[k]) {
+          confidence[k].score = Math.min(confidence[k].score, 62);
+          confidence[k].reason = `Kontrolní součet nesouhlasí (${t.toFixed(2)} − ${a.toFixed(2)} ≠ ${z.toFixed(2)}).`;
+        }
+      });
+    }
+  }
+
+  // Step 6: Service mismatch & duplicate invoice check
+  const existingInvoices = await all('serviceInvoices');
+  let detectedService = profile?.expectedService || null;
+  if (!detectedService) {
+    if (/vodné|stočné|vodovod/i.test(page1)) detectedService = 'water';
+    else if (/plyn|dodávka\s+plynu/i.test(page1)) detectedService = 'heating';
+    else if (/elektřin|silová\s+elektřina|distribuce\s+elektřiny/i.test(page1)) detectedService = 'electricity';
+  }
+  const serviceMismatch = detectedService && expectedServiceType && detectedService !== expectedServiceType ? detectedService : null;
+  const duplicateInvoice = data.invoiceNumber
+    ? existingInvoices.find(inv => String(inv.invoiceNumber || '').trim() === String(data.invoiceNumber).trim())
+    : null;
+
+  data._confidence = confidence;
+  data._candidates = collectAllCandidates190(cleanText, existingInvoices);
+  data._serviceMismatch = serviceMismatch;
+  data._duplicateInvoice = duplicateInvoice;
+  return { data, cleanText };
+}
+
+/* ============================================================================
+   UNIVERSAL VALUE PICKER FOR ALL INVOICE FIELDS
+   ============================================================================ */
+let invoiceText1812 = '', invoiceData1812 = null, invoiceForm1812 = null, activePickerField190 = null;
+
+const FIELD_PICKER_META190 = {
+  supplier: { title: 'Vybrat dodavatele', type: 'suppliers', placeholder: 'Hledat název dodavatele…' },
+  invoiceNumber: { title: 'Vybrat číslo faktury', type: 'codes', placeholder: 'Hledat číslo dokladu / VS…' },
+  periodFrom: { title: 'Vybrat začátek období (Od)', type: 'dates', placeholder: 'Hledat datum…' },
+  periodTo: { title: 'Vybrat konec období (Do)', type: 'dates', placeholder: 'Hledat datum…' },
+  issueDate: { title: 'Vybrat datum vystavení', type: 'dates', placeholder: 'Hledat datum…' },
+  dueDate: { title: 'Vybrat datum splatnosti', type: 'dates', placeholder: 'Hledat datum…' },
+  consumption: { title: 'Vybrat spotřebu', type: 'quantities', placeholder: 'Hledat množství (kWh, m³…)…' },
+  totalCost: { title: 'Vybrat celkové náklady', type: 'amounts', placeholder: 'Hledat částku…' },
+  supplierAdvances: { title: 'Vybrat zálohy dodavateli', type: 'amounts', placeholder: 'Hledat zálohy…' },
+  supplierBalance: { title: 'Vybrat doplatek / přeplatek', type: 'amounts', placeholder: 'Hledat doplatek nebo přeplatek…' },
+  allocationAmount: { title: 'Vybrat částku k rozúčtování', type: 'amounts', placeholder: 'Hledat částku k rozúčtování…' }
+};
+
+function ensureUniversalPicker190() {
+  let d = document.getElementById('universalFieldPicker190');
+  if (d) return d;
+  d = document.createElement('dialog');
+  d.id = 'universalFieldPicker190';
+  d.className = 'invoice-picker1812';
+  d.innerHTML = `
+    <div class="top">
+      <h2 id="pickerTitle190">Vybrat hodnotu z dokladu</h2>
+      <span></span>
+      <button type="button" data-picker-close190>×</button>
+    </div>
+    <p id="pickerSubtitle190">Klepnutím vyberte hodnotu z rozpoznaného textu. Pole se označí jako ručně vybrané.</p>
+    <div id="pickerQuickActions190" class="picker-quick190"></div>
+    <input type="search" id="pickerSearch190" class="picker-search190" placeholder="Hledat v hodnotách nebo textu…">
+    <div class="picker-tabs190">
+      <button type="button" data-picker-tab190="candidates" class="active">Rozpoznané hodnoty</button>
+      <button type="button" data-picker-tab190="lines">Všechny řádky dokladu</button>
+    </div>
+    <div id="pickerCandidates190" class="candidate-list1812"></div>
+    <div id="pickerLines190" class="raw-lines190 hidden"></div>
+    <div class="top actions">
+      <span></span>
+      <button type="button" data-picker-close190>Zavřít</button>
+    </div>
+  `;
+  document.body.appendChild(d);
+
+  d.addEventListener('click', e => {
+    if (e.target.closest('[data-picker-close190]')) {
+      d.close();
+      return;
+    }
+    const tab = e.target.closest('[data-picker-tab190]');
+    if (tab) {
+      const mode = tab.dataset.pickerTab190;
+      d.querySelectorAll('[data-picker-tab190]').forEach(b => b.classList.toggle('active', b === tab));
+      d.querySelector('#pickerCandidates190').classList.toggle('hidden', mode !== 'candidates');
+      d.querySelector('#pickerLines190').classList.toggle('hidden', mode !== 'lines');
+    }
+  });
+
+  d.querySelector('#pickerSearch190').addEventListener('input', () => renderUniversalPickerList190());
+  return d;
+}
+
+async function saveLearnedChoice190(supplierName, fieldName, contextLine) {
+  const key = String(supplierName || '').trim().toLocaleLowerCase('cs-CZ');
+  if (!key || !contextLine) return;
+  const labelPrefix = contextLine.replace(/[\d.,\/-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 32);
+  if (labelPrefix.length < 4) return;
+  const learned = (await setting('learnedInvoiceRules190')) || {};
+  learned[key] = learned[key] || {};
+  learned[key][fieldName] = { labelPrefix, updatedAt: new Date().toISOString() };
+  await setting('learnedInvoiceRules190', learned);
+}
+
+function applyManualFieldChoice190(fieldName, value, extraUnit = '', contextLine = '') {
+  if (!invoiceForm1812) return;
+  setInvoiceField162(invoiceForm1812, fieldName, value);
+  if (fieldName === 'consumption' && extraUnit && invoiceForm1812.elements.consumptionUnit) {
+    setInvoiceField162(invoiceForm1812, 'consumptionUnit', extraUnit);
+  }
+  if (fieldName === 'totalCost' && invoiceForm1812.elements.allocationAmount && !invoiceForm1812.elements.allocationAmount.value) {
+    setInvoiceField162(invoiceForm1812, 'allocationAmount', value);
+  }
+  syncEnhanced154(invoiceForm1812);
+
+  invoiceData1812 = invoiceData1812 || { _confidence: {} };
+  invoiceData1812._confidence = invoiceData1812._confidence || {};
+  invoiceData1812[fieldName] = String(value);
+  invoiceData1812._confidence[fieldName] = {
+    value: String(value),
+    score: 95,
+    manual: true,
+    reason: 'Hodnotu ručně vybral uživatel z rozpoznaného textu.'
+  };
+  showConfidence170(invoiceForm1812, invoiceData1812);
+
+  const sup = invoiceForm1812.elements.supplier?.value || invoiceData1812.supplier;
+  if (sup && contextLine) saveLearnedChoice190(sup, fieldName, contextLine);
+}
+
+function renderUniversalPickerList190() {
+  const d = ensureUniversalPicker190();
+  const field = activePickerField190;
+  const meta = FIELD_PICKER_META190[field] || { title: 'Vybrat hodnotu', type: 'codes', placeholder: 'Hledat…' };
+  const query = (d.querySelector('#pickerSearch190').value || '').trim().toLocaleLowerCase('cs-CZ');
+  const candsObj = invoiceData1812?._candidates || collectAllCandidates190(cleanRawText190(invoiceText1812), []);
+  const listEl = d.querySelector('#pickerCandidates190');
+  const linesEl = d.querySelector('#pickerLines190');
+  const quickEl = d.querySelector('#pickerQuickActions190');
+
+  // Quick helper buttons per field type
+  let quickHtml = '';
+  if (['periodFrom', 'periodTo'].includes(field) && candsObj.ranges?.length) {
+    quickHtml += candsObj.ranges.slice(0, 3).map(r =>
+      `<button type="button" data-pick-range190="${E(r.from)}|${E(r.to)}">📅 Celé období: ${E(r.label)}</button>`
+    ).join('');
+  }
+  if (field === 'supplierAdvances') {
+    quickHtml += `<button type="button" data-pick-val190="0">Nastavit 0,00 Kč (bez záloh)</button>`;
+  }
+  if (field === 'supplierBalance' && invoiceForm1812) {
+    const tc = parseLocaleNumber154(invoiceForm1812.elements.totalCost?.value);
+    const adv = parseLocaleNumber154(invoiceForm1812.elements.supplierAdvances?.value);
+    if (tc || adv) {
+      const diff = (tc - adv).toFixed(2);
+      quickHtml += `<button type="button" data-pick-val190="${diff}">🧮 Vypočítat rozdíl (${formatLocaleNumber154(diff, 2)} Kč)</button>`;
+    }
+    const curBal = parseLocaleNumber154(invoiceForm1812.elements.supplierBalance?.value);
+    if (curBal) {
+      quickHtml += `<button type="button" data-pick-val190="${(-curBal).toFixed(2)}">± Obrátit znaménko (${formatLocaleNumber154((-curBal).toFixed(2), 2)} Kč)</button>`;
+    }
+  }
+  if (field === 'allocationAmount' && invoiceForm1812?.elements.totalCost?.value) {
+    const tc = parseLocaleNumber154(invoiceForm1812.elements.totalCost.value);
+    quickHtml += `<button type="button" data-pick-val190="${tc}">Převzít z Celkových nákladů (${formatLocaleNumber154(tc, 2)} Kč)</button>`;
+  }
+  quickEl.innerHTML = quickHtml;
+
+  // Candidate list
+  const rawList = candsObj[meta.type] || [];
+  const filtered = query
+    ? rawList.filter(x => `${x.label} ${x.value} ${x.context}`.toLocaleLowerCase('cs-CZ').includes(query))
+    : rawList;
+
+  listEl.innerHTML = filtered.map(x => `
+    <button type="button" class="candidate1812 ${x.preferred ? 'preferred1812' : ''}"
+      data-pick-val190="${E(x.value)}"
+      data-pick-unit190="${E(x.unit || '')}"
+      data-pick-ctx190="${E(x.context || '')}">
+      <b>${E(x.label)}</b>
+      <small>${E(x.context || '')}</small>
+    </button>
+  `).join('') || '<div class="item">Žádný automatický kandidát neodpovídá filtru. Přepněte na záložku „Všechny řádky dokladu“ nebo hodnotu zapište ručně.</div>';
+
+  // Raw lines list
+  const allLines = candsObj.lines || [];
+  const filteredLines = query ? allLines.filter(l => l.toLocaleLowerCase('cs-CZ').includes(query)) : allLines;
+  linesEl.innerHTML = filteredLines.slice(0, 120).map(l =>
+    `<button type="button" class="raw-line-btn190" data-pick-line190="${E(l)}">${E(l)}</button>`
+  ).join('') || '<div class="item">Zatím nebyl načten žádný text z dokumentu.</div>';
+}
+
+function openUniversalPicker190(fieldName) {
+  activePickerField190 = fieldName;
+  const d = ensureUniversalPicker190();
+  const meta = FIELD_PICKER_META190[fieldName] || { title: 'Vybrat hodnotu', placeholder: 'Hledat…' };
+  d.querySelector('#pickerTitle190').textContent = meta.title;
+  const search = d.querySelector('#pickerSearch190');
+  search.value = '';
+  search.placeholder = meta.placeholder;
+  // Reset to candidates tab
+  d.querySelectorAll('[data-picker-tab190]').forEach(b => b.classList.toggle('active', b.dataset.pickerTab190 === 'candidates'));
+  d.querySelector('#pickerCandidates190').classList.remove('hidden');
+  d.querySelector('#pickerLines190').classList.add('hidden');
+  renderUniversalPickerList190();
+  d.showModal();
+}
+
+document.addEventListener('click', e => {
+  const trigger = e.target.closest('[data-pick-field190]');
+  if (trigger) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    openUniversalPicker190(trigger.dataset.pickField190);
+    return;
+  }
+  const rangeBtn = e.target.closest('[data-pick-range190]');
+  if (rangeBtn && invoiceForm1812) {
+    const [from, to] = rangeBtn.dataset.pickRange190.split('|');
+    applyManualFieldChoice190('periodFrom', from);
+    applyManualFieldChoice190('periodTo', to);
+    ensureUniversalPicker190().close();
+    toast('Období Od–Do bylo nastaveno');
+    return;
+  }
+  const valBtn = e.target.closest('[data-pick-val190]');
+  if (valBtn && activePickerField190 && invoiceForm1812) {
+    applyManualFieldChoice190(
+      activePickerField190,
+      valBtn.dataset.pickVal190,
+      valBtn.dataset.pickUnit190 || '',
+      valBtn.dataset.pickCtx190 || ''
+    );
+    ensureUniversalPicker190().close();
+    toast('Hodnota byla převzata z dokladu');
+    return;
+  }
+  const lineBtn = e.target.closest('[data-pick-line190]');
+  if (lineBtn && activePickerField190 && invoiceForm1812) {
+    const line = lineBtn.dataset.pickLine190;
+    const f = activePickerField190;
+    let extracted = '', unit = '';
+    if (['periodFrom', 'periodTo', 'issueDate', 'dueDate'].includes(f)) {
+      const m = line.match(/\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}/);
+      extracted = m ? normDate160(m[0]) : '';
+    } else if (['totalCost', 'supplierAdvances', 'supplierBalance', 'allocationAmount'].includes(f)) {
+      const m = line.match(/-?\d{1,3}(?:[\s\u00a0]\d{3})*,\d{2}/);
+      extracted = m ? num160(m[0]) : '';
+    } else if (f === 'consumption') {
+      const m = line.match(/(\d{1,3}(?:[\s\u00a0]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|ks|měsíců)?/i);
+      extracted = m ? num160(m[1]) : '';
+      unit = m?.[2] ? m[2].replace('m3', 'm³') : '';
+    } else if (f === 'invoiceNumber') {
+      const tokens = line.match(/[A-Z0-9][A-Z0-9\/-]{4,}/ig) || [];
+      extracted = tokens.map(invoiceNo1811).find(Boolean) || line.trim();
+    } else {
+      extracted = line.replace(/^(?:Dodavatel|Obchodník)\s*[:\-]?\s*/i, '').trim();
+    }
+    if (!extracted) {
+      toast('Na tomto řádku nebyla nalezena vhodná hodnota pro toto pole.');
+      return;
+    }
+    applyManualFieldChoice190(f, extracted, unit, line);
+    ensureUniversalPicker190().close();
+    toast('Hodnota z řádku byla použita');
+  }
+}, true);
+
+/* ============================================================================
+   LIVE PDF / PHOTO PREVIEW & DATABASE ATTACHMENT STATE (invoiceFiles)
+   ============================================================================ */
+let invoiceAttachmentState190 = {
+  blob: null,
+  fileName: '',
+  mimeType: '',
+  size: 0,
+  objectUrl: '',
+  pdfDoc: null,
+  pageNum: 1,
+  numPages: 0,
+  zoomed: false,
+  dirty: false
+};
+
+function resetAttachmentState190() {
+  if (invoiceAttachmentState190.objectUrl) {
+    URL.revokeObjectURL(invoiceAttachmentState190.objectUrl);
+  }
+  invoiceAttachmentState190 = {
+    blob: null,
+    fileName: '',
+    mimeType: '',
+    size: 0,
+    objectUrl: '',
+    pdfDoc: null,
+    pageNum: 1,
+    numPages: 0,
+    zoomed: false,
+    dirty: false
+  };
+}
+
+async function renderAttachmentPreview190() {
+  const dialog = $('#featureDialog150');
+  const pane = $('#invoicePreviewPane190');
+  const stage = $('#previewStage190');
+  const titleEl = $('#previewTitle190');
+  const pageInfo = $('#previewPageInfo190');
+  const prevBtn = $('#previewPrev190');
+  const nextBtn = $('#previewNext190');
+  if (!dialog || !pane || !stage) return;
+
+  const st = invoiceAttachmentState190;
+  if (!st.blob) {
+    pane.classList.add('hidden');
+    dialog.classList.remove('has-preview190');
+    stage.innerHTML = '';
+    return;
+  }
+
+  pane.classList.remove('hidden');
+  dialog.classList.add('has-preview190');
+  titleEl.textContent = st.fileName || 'Příloha dokladu';
+  stage.classList.toggle('zoomed190', !!st.zoomed);
+
+  if (st.mimeType === 'application/pdf') {
+    try {
+      const P = await ensurePdfLib190();
+      if (!st.pdfDoc) {
+        const buf = await st.blob.arrayBuffer();
+        st.pdfDoc = await P.getDocument({ data: buf }).promise;
+        st.numPages = st.pdfDoc.numPages;
+        st.pageNum = 1;
+      }
+      const page = await st.pdfDoc.getPage(st.pageNum);
+      const viewport = page.getViewport({ scale: 1.45 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      stage.innerHTML = '';
+      stage.appendChild(canvas);
+
+      pageInfo.textContent = `Strana ${st.pageNum} / ${st.numPages}`;
+      pageInfo.classList.remove('hidden');
+      prevBtn.classList.toggle('hidden', st.numPages <= 1);
+      nextBtn.classList.toggle('hidden', st.numPages <= 1);
+      prevBtn.disabled = st.pageNum <= 1;
+      nextBtn.disabled = st.pageNum >= st.numPages;
+    } catch (err) {
+      stage.innerHTML = `<div class="item">Náhled PDF se nepodařilo vykreslit (${E(err.message || err)}). Soubor je přesto připraven k uložení.</div>`;
+    }
+  } else {
+    if (!st.objectUrl) st.objectUrl = URL.createObjectURL(st.blob);
+    stage.innerHTML = `<img src="${st.objectUrl}" alt="${E(st.fileName)}">`;
+    pageInfo.classList.add('hidden');
+    prevBtn.classList.add('hidden');
+    nextBtn.classList.add('hidden');
+  }
+}
+
+async function extractTextFromBlob190(blob, mimeType, statusEl) {
+  if (mimeType !== 'application/pdf') {
+    return ocr160(blob, statusEl);
+  }
+  if (statusEl) statusEl.textContent = 'Načítám textovou vrstvu PDF…';
+  const P = await ensurePdfLib190();
+  const pdf = await P.getDocument({ data: await blob.arrayBuffer() }).promise;
+  let text = '', markers = '';
+  for (let i = 1; i <= Math.min(pdf.numPages, 8); i++) {
+    const page = await pdf.getPage(i);
+    const c = await page.getTextContent();
+    const rows = new Map();
+    for (const it of c.items) {
+      const x = it.transform?.[4] || 0, y = it.transform?.[5] || 0, s = String(it.str || '').trim();
+      if (s) markers += `\n@@P${i},${x.toFixed(1)},${y.toFixed(1)}@@${s}`;
+      const yy = Math.round(y), key = [...rows.keys()].find(k => Math.abs(k - yy) <= 2) ?? yy;
+      if (!rows.has(key)) rows.set(key, []);
+      rows.get(key).push({ x, s: it.str });
+    }
+    text += `\n--- PAGE ${i} ---\n` + [...rows.entries()].sort((a, b) => b[0] - a[0]).map(([, v]) => v.sort((a, b) => a.x - b.x).map(z => z.s).join(' ')).join('\n');
+  }
+  if (text.replace(/\s/g, '').length > 80) return markers + '\n' + text;
+
+  // Scanned PDF fallback -> OCR up to first 3 pages
+  let ocrText = '';
+  for (let i = 1; i <= Math.min(pdf.numPages, 3); i++) {
+    if (statusEl) statusEl.textContent = `Skenované PDF – OCR stránky ${i}…`;
+    const page = await pdf.getPage(i);
+    const v = page.getViewport({ scale: 1.5 });
+    const c = document.createElement('canvas');
+    c.width = v.width;
+    c.height = v.height;
+    await page.render({ canvasContext: c.getContext('2d'), viewport: v }).promise;
+    ocrText += '\n' + await ocr160(c, statusEl);
+  }
+  return ocrText;
+}
+
+function state170(x) {
+  if (x?.manual) return { cls: 'manual1812', label: 'Ručně vybráno' };
+  if (!x) return { cls: 'missing', label: 'Nenalezeno' };
+  if (x.score >= 85) return { cls: 'high', label: 'Ověřeno' };
+  if (x.score >= 60) return { cls: 'medium', label: 'Zkontrolovat' };
+  return { cls: 'low', label: 'Nejisté' };
+}
+
+function showConfidence170(form, data) {
+  form.querySelectorAll('.confidence170').forEach(x => x.remove());
+  const keys = ['supplier', 'invoiceNumber', 'periodFrom', 'periodTo', 'issueDate', 'dueDate', 'consumption', 'totalCost', 'supplierAdvances', 'supplierBalance', 'allocationAmount'];
+  const tot = { high: 0, medium: 0, low: 0, missing: 0 };
+
+  for (const k of keys) {
+    const el = form.elements[k];
+    const info = data._confidence?.[k];
+    const st = state170(info);
+    if (info?.manual) tot.high++;
+    else tot[st.cls]++;
+
+    const field = el?.closest('.field');
+    const bar = field?.querySelector('.field-label-bar190');
+    if (!bar) continue;
+    const tag = document.createElement('button');
+    tag.type = 'button';
+    tag.className = `confidence170 ${st.cls}`;
+    tag.textContent = st.label;
+    tag.title = info?.reason || 'Údaj nebyl automaticky nalezen.';
+    tag.onclick = () => toast(tag.title);
+    const pickBtn = bar.querySelector('.pick-field190');
+    if (pickBtn) bar.insertBefore(tag, pickBtn);
+    else bar.append(' ', tag);
+  }
+
+  const box = document.getElementById('invoiceImportStatus160');
+  if (box) {
+    let html = `<strong>${tot.low || tot.missing ? 'Vytěžení neúplné' : tot.medium ? 'Vytěžení vyžaduje kontrolu' : 'Vytěžení úspěšné'}</strong><br>${tot.high} ověřeno, ${tot.medium} zkontrolovat, ${tot.low} nejisté, ${tot.missing} nenalezeno.`;
+    if (data._serviceMismatch) {
+      const targetName = ruleServiceName155(data._serviceMismatch);
+      html += `<div class="invoice-alert190 warn"><span>Doklad odpovídá službě <b>${E(targetName)}</b>.</span><button type="button" data-switch-service190="${E(data._serviceMismatch)}">Přepnout na ${E(targetName)}</button></div>`;
+    }
+    if (data._duplicateInvoice) {
+      html += `<div class="invoice-alert190 dup"><span>Upozornění: Faktura č. <b>${E(data.invoiceNumber)}</b> už je v evidenci (${fmt(data._duplicateInvoice.periodFrom)} – ${fmt(data._duplicateInvoice.periodTo)}).</span></div>`;
+    }
+    box.innerHTML = html;
+  }
+}
+
+function setInvoiceField162(form, name, value) {
+  const el = form.elements[name];
+  if (!el || value === '' || value == null) return;
+  el.value = String(value);
+  el._sync154?.();
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  if (el.type === 'date') el._sync154?.();
+}
+
+function applyInvoice160(form, d, text) {
+  invoiceText1812 = String(text || '');
+  invoiceData1812 = d;
+  invoiceForm1812 = form;
+  for (const [k, v] of Object.entries(d)) {
+    if (k.startsWith('_')) continue;
+    setInvoiceField162(form, k, v);
+  }
+  if (form.elements.confirmed) form.elements.confirmed.checked = false;
+  syncEnhanced154(form);
+  const r = document.getElementById('invoiceRawText160'), w = document.getElementById('invoiceTextWrap160');
+  if (r) {
+    r.value = cleanRawText190(text);
+    w.hidden = false;
+  }
+  if (d.fileName && form.elements.note && !form.elements.note.value) {
+    form.elements.note.value = `Načteno z dokumentu: ${d.fileName}. Údaje zkontrolujte.`;
+  }
+}
+
+async function processInvoiceFile190(file, form) {
+  const status = document.getElementById('invoiceImportStatus160');
+  if (!file || !form) return;
+  const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+  if (!allowed.includes(file.type)) {
+    if (status) status.textContent = 'Nepodporovaný formát. Použijte PDF, JPG, PNG nebo WebP.';
+    return;
+  }
+
+  resetAttachmentState190();
+  invoiceAttachmentState190.blob = file;
+  invoiceAttachmentState190.fileName = file.name || `doklad-${today()}.${file.type === 'application/pdf' ? 'pdf' : 'png'}`;
+  invoiceAttachmentState190.mimeType = file.type;
+  invoiceAttachmentState190.size = file.size || 0;
+  invoiceAttachmentState190.dirty = true;
+
+  await renderAttachmentPreview190();
+
+  try {
+    if (status) status.textContent = 'Zpracovávám a vytěžuji dokument…';
+    const rawText = await extractTextFromBlob190(file, file.type, status);
+    if (!rawText.trim()) throw Error('Text v dokumentu nebyl rozpoznán.');
+    const expectedService = form.elements.serviceType?.value || '';
+    const { data } = await runInvoiceExtraction190(rawText, invoiceAttachmentState190.fileName, expectedService);
+    applyInvoice160(form, data, rawText);
+    showConfidence170(form, data);
+  } catch (err) {
+    if (status) status.textContent = 'Vytěžení se nezdařilo: ' + (err.message || err) + ' (Přílohu lze přesto uložit a údaje vyplnit ručně.)';
+  }
+}
+
+/* Event listeners for file input, drag-and-drop, clipboard paste & preview controls */
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-invoice-import160]')) {
+    e.preventDefault();
+    document.getElementById('invoiceFile160')?.click();
+    return;
+  }
+  if (e.target.id === 'previewPrev190') {
+    e.preventDefault();
+    if (invoiceAttachmentState190.pageNum > 1) {
+      invoiceAttachmentState190.pageNum--;
+      await renderAttachmentPreview190();
+    }
+    return;
+  }
+  if (e.target.id === 'previewNext190') {
+    e.preventDefault();
+    if (invoiceAttachmentState190.pageNum < invoiceAttachmentState190.numPages) {
+      invoiceAttachmentState190.pageNum++;
+      await renderAttachmentPreview190();
+    }
+    return;
+  }
+  if (e.target.id === 'previewZoom190') {
+    e.preventDefault();
+    invoiceAttachmentState190.zoomed = !invoiceAttachmentState190.zoomed;
+    e.target.textContent = invoiceAttachmentState190.zoomed ? 'Celá strana' : 'Lupa';
+    await renderAttachmentPreview190();
+    return;
+  }
+  if (e.target.id === 'previewOpen190') {
+    e.preventDefault();
+    if (invoiceAttachmentState190.blob) {
+      if (!invoiceAttachmentState190.objectUrl) {
+        invoiceAttachmentState190.objectUrl = URL.createObjectURL(invoiceAttachmentState190.blob);
+      }
+      window.open(invoiceAttachmentState190.objectUrl, '_blank', 'noopener');
+    }
+    return;
+  }
+  if (e.target.id === 'previewRemove190') {
+    e.preventDefault();
+    if (confirm('Odebrat přiložený soubor z této faktury?')) {
+      resetAttachmentState190();
+      invoiceAttachmentState190.dirty = true;
+      await renderAttachmentPreview190();
+      toast('Příloha byla odebrána (změna se projeví po uložení)');
+    }
+    return;
+  }
+  const swBtn = e.target.closest('[data-switch-service190]');
+  if (swBtn) {
+    e.preventDefault();
+    const newType = swBtn.dataset.switchService190;
+    const form = $('#featureForm150');
+    if (form?.elements.serviceType) {
+      form.elements.serviceType.value = newType;
+      $('#featureTitle150').textContent = `Přidat náklad – ${ruleServiceName155(newType)}`;
+      swBtn.closest('.invoice-alert190')?.remove();
+      toast(`Přepnuto na službu: ${ruleServiceName155(newType)}`);
+    }
+  }
+});
+
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'invoiceFile160') return;
+  const f = e.target.files?.[0];
+  const form = e.target.closest('form');
+  if (f && form) await processInvoiceFile190(f, form);
+  e.target.value = '';
+});
+
+document.addEventListener('dragover', e => {
+  const dz = e.target.closest('#invoiceDropzone190');
+  if (dz) {
+    e.preventDefault();
+    dz.classList.add('dragover190');
+  }
+});
+document.addEventListener('dragleave', e => {
+  const dz = e.target.closest('#invoiceDropzone190');
+  if (dz && !dz.contains(e.relatedTarget)) dz.classList.remove('dragover190');
+});
+document.addEventListener('drop', async e => {
+  const dz = e.target.closest('#invoiceDropzone190');
+  if (!dz) return;
+  e.preventDefault();
+  dz.classList.remove('dragover190');
+  const f = e.dataTransfer?.files?.[0];
+  const form = dz.closest('form');
+  if (f && form) await processInvoiceFile190(f, form);
+});
+
+document.addEventListener('paste', async e => {
+  const dialog = $('#featureDialog150');
+  const form = $('#featureForm150');
+  if (!dialog?.open || !form?.elements?.invoiceNumber) return;
+  const items = [...(e.clipboardData?.items || [])];
+  const fileItem = items.find(it => it.kind === 'file' && /^(application\/pdf|image\/(jpeg|png|webp))$/.test(it.type));
+  if (fileItem) {
+    const f = fileItem.getAsFile();
+    if (f) {
+      e.preventDefault();
+      await processInvoiceFile190(f, form);
+      toast('Doklad vložen ze schránky');
+    }
+  }
+});
+
+function invoiceField190(name, labelText, type = 'text', value = '', opts = '', pickable = true) {
+  const pickBtn = pickable
+    ? `<button type="button" class="pick-field190" data-pick-field190="${name}" title="Vybrat hodnotu z rozpoznaného textu">Vybrat</button>`
+    : '';
+  const wide = ['supplier', 'invoiceNumber', 'note'].includes(name) ? ' full174' : '';
+  if (type === 'checkbox') {
+    return `<label class="check-row150"><input name="${name}" type="checkbox" ${value ? 'checked' : ''}><span><b>${labelText}</b></span></label>`;
+  }
+  if (type === 'select') {
+    return `<div class="field${wide}"><div class="field-label-bar190"><span>${labelText}</span>${pickBtn}</div><select name="${name}">${opts.split('|').map(v => `<option ${v === value ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
+  }
+  return `<div class="field${wide}"><div class="field-label-bar190"><span>${labelText}</span>${pickBtn}</div>${type === 'textarea' ? `<textarea name="${name}">${E(value)}</textarea>` : `<input name="${name}" type="${type}" ${type === 'number' ? 'step="any"' : ''} value="${E(value)}">`}</div>`;
+}
+
+async function editInvoice150(type, id) {
+  resetAttachmentState190();
+  invoiceText1812 = '';
+  invoiceData1812 = null;
+
+  const x = id
+    ? await get('serviceInvoices', id)
+    : {
+        serviceType: type,
+        supplier: '',
+        invoiceNumber: '',
+        periodFrom: '',
+        periodTo: '',
+        issueDate: '',
+        dueDate: '',
+        consumption: '',
+        consumptionUnit: type === 'water' ? 'm³' : ['heating', 'commonHeating'].includes(type) ? 'kWh' : 'ks',
+        totalCostCents: null,
+        supplierAdvancesCents: null,
+        supplierBalanceCents: null,
+        allocationAmountCents: null,
+        included: true,
+        confirmed: false,
+        note: ''
+      };
+
+  const activeServiceType = x.serviceType || type;
+  const workspaceHtml = `
+    <input type="hidden" name="serviceType" value="${E(activeServiceType)}">
+    <div class="invoice-workspace190">
+      <aside id="invoicePreviewPane190" class="invoice-preview-pane190 hidden">
+        <div class="preview-toolbar190">
+          <span id="previewTitle190" class="preview-title190">Náhled dokladu</span>
+          <div class="preview-controls190">
+            <button type="button" id="previewPrev190" class="hidden">◀</button>
+            <span id="previewPageInfo190" class="preview-page-info190 hidden"></span>
+            <button type="button" id="previewNext190" class="hidden">▶</button>
+            <button type="button" id="previewZoom190">Lupa</button>
+            <button type="button" id="previewOpen190">↗ Otevřít</button>
+            <button type="button" id="previewRemove190" class="danger">Odebrat</button>
+          </div>
+        </div>
+        <div id="previewStage190" class="preview-stage190"></div>
+      </aside>
+      <div id="invoiceFormPane190" class="invoice-form-pane190">
+        <section id="invoiceDropzone190" class="invoice-dropzone190 full174">
+          <strong>Načtení a vytěžení faktury</strong>
+          <small>PDF, JPG, PNG nebo WebP. Doklad se uloží jako příloha k faktuře.</small>
+          <input id="invoiceFile160" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" hidden>
+          <div class="invoice-drop-actions190">
+            <button type="button" data-invoice-import160>Vybrat / přetáhnout doklad</button>
+          </div>
+          <span class="invoice-paste-hint190">Tip: Soubor můžete přetáhnout myší sem nebo vložit obrázek ze schránky (Ctrl+V).</span>
+          <div id="invoiceImportStatus160" role="status" aria-live="polite"></div>
+          <details id="invoiceTextWrap160" hidden>
+            <summary>Rozpoznaný text</summary>
+            <textarea id="invoiceRawText160" readonly></textarea>
+          </details>
+        </section>
+        ${invoiceField190('supplier', 'Dodavatel', 'text', x.supplier, '', true)}
+        ${invoiceField190('invoiceNumber', 'Číslo faktury', 'text', x.invoiceNumber, '', true)}
+        ${invoiceField190('periodFrom', 'Období od', 'date', x.periodFrom, '', true)}
+        ${invoiceField190('periodTo', 'Období do', 'date', x.periodTo, '', true)}
+        ${invoiceField190('issueDate', 'Datum vystavení', 'date', x.issueDate, '', true)}
+        ${invoiceField190('dueDate', 'Datum splatnosti', 'date', x.dueDate, '', true)}
+        ${invoiceField190('consumption', 'Spotřeba', 'number', x.consumption, '', true)}
+        ${invoiceField190('consumptionUnit', 'Jednotka', 'select', x.consumptionUnit, 'm³|kWh|MWh|GJ|ks|měsíců', false)}
+        ${invoiceField190('totalCost', 'Celkové náklady', 'number', x.totalCostCents == null ? '' : x.totalCostCents / 100, '', true)}
+        ${invoiceField190('supplierAdvances', 'Zálohy dodavateli', 'number', x.supplierAdvancesCents == null ? '' : x.supplierAdvancesCents / 100, '', true)}
+        ${invoiceField190('supplierBalance', 'Doplatek / přeplatek', 'number', x.supplierBalanceCents == null ? '' : x.supplierBalanceCents / 100, '', true)}
+        ${invoiceField190('allocationAmount', 'Částka k rozúčtování', 'number', x.allocationAmountCents == null ? '' : x.allocationAmountCents / 100, '', true)}
+        <div class="checkbox-row175 full174">
+          ${invoiceField190('included', 'Zahrnout do vyúčtování', 'checkbox', x.included, '', false)}
+          ${invoiceField190('confirmed', 'Údaje zkontrolovány', 'checkbox', x.confirmed, '', false)}
+        </div>
+        ${invoiceField190('note', 'Poznámka', 'textarea', x.note, '', false)}
+      </div>
+    </div>
+  `;
+
+  openFeature150(
+    id ? 'Upravit fakturu' : `Přidat náklad – ${ruleServiceName155(activeServiceType)}`,
+    workspaceHtml,
+    async (fd, form) => {
+      const req = [
+        ['supplier', 'Vyplňte dodavatele.'],
+        ['invoiceNumber', 'Vyplňte číslo faktury.'],
+        ['periodFrom', 'Vyplňte začátek období.'],
+        ['periodTo', 'Vyplňte konec období.'],
+        ['totalCost', 'Vyplňte celkové náklady.'],
+        ['allocationAmount', 'Vyplňte částku k rozúčtování.']
+      ];
+      let bad = false;
+      for (const [n, msg] of req) {
+        if (!String(fd.get(n) || '').trim()) {
+          markError153(form.elements[n], msg);
+          bad = true;
+        }
+      }
+      if (bad) {
+        focusError153(form);
+        return false;
+      }
+      if (fd.get('periodTo') < fd.get('periodFrom')) {
+        markError153(form.elements.periodTo, 'Konec období nesmí být před začátkem.');
+        focusError153(form);
+        return false;
+      }
+
+      const invoiceType = fd.get('serviceType') || type || x.serviceType;
+      const rules = (await allocationRulesAll156()).filter(q => Number(q.propertyId) === Number(S.p) && q.serviceType === invoiceType && q.active);
+      const rule = rules.filter(q => q.validFrom <= fd.get('periodTo') && (!q.validTo || q.validTo >= fd.get('periodFrom'))).sort((a, b) => (b.validFrom || '').localeCompare(a.validFrom || ''))[0] || null;
+
+      Object.assign(x, {
+        uuid: x.uuid || uid(),
+        settlementId: currentSettlement150.id,
+        propertyId: S.p,
+        serviceType: invoiceType,
+        allocationRuleId: rule?.id || null,
+        allocationMethodSnapshot: rule?.method || 'Pravidlo bude určeno při výpočtu vyúčtování',
+        allocationRuleFrom: rule?.validFrom || '',
+        allocationRuleTo: rule?.validTo || '',
+        rulePending: !rule,
+        supplier: fd.get('supplier'),
+        invoiceNumber: fd.get('invoiceNumber'),
+        periodFrom: fd.get('periodFrom'),
+        periodTo: fd.get('periodTo'),
+        issueDate: fd.get('issueDate'),
+        dueDate: fd.get('dueDate'),
+        consumption: parseNum153(fd.get('consumption')) || 0,
+        consumptionUnit: fd.get('consumptionUnit'),
+        totalCostCents: cents(parseNum153(fd.get('totalCost'))),
+        supplierAdvancesCents: cents(parseNum153(fd.get('supplierAdvances'))),
+        supplierBalanceCents: cents(parseNum153(fd.get('supplierBalance'))),
+        allocationAmountCents: cents(parseNum153(fd.get('allocationAmount'))),
+        included: fd.has('included'),
+        confirmed: fd.has('confirmed'),
+        note: fd.get('note'),
+        updatedAt: new Date().toISOString()
+      });
+
+      const iid = await put('serviceInvoices', x);
+      await buildParticipants150(iid, x);
+
+      // Persist or remove attachment in IndexedDB store 'invoiceFiles'
+      if (invoiceAttachmentState190.dirty) {
+        const oldFiles = (await all('invoiceFiles')).filter(f => Number(f.invoiceId) === Number(iid));
+        for (const ofile of oldFiles) await del('invoiceFiles', ofile.id);
+        if (invoiceAttachmentState190.blob) {
+          await put('invoiceFiles', {
+            uuid: uid(),
+            invoiceId: iid,
+            settlementId: currentSettlement150.id,
+            propertyId: S.p,
+            fileName: invoiceAttachmentState190.fileName,
+            mimeType: invoiceAttachmentState190.mimeType,
+            size: invoiceAttachmentState190.size,
+            blob: invoiceAttachmentState190.blob,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+        }
+      }
+
+      resetAttachmentState190();
+      await renderInvoices150();
+    }
+  );
+
+  // Load existing attachment if editing an invoice with saved file
+  requestAnimationFrame(async () => {
+    const f = $('#featureForm150');
+    invoiceForm1812 = f;
+    if (id) {
+      const existingAtt = (await all('invoiceFiles')).find(att => Number(att.invoiceId) === Number(id));
+      if (existingAtt && existingAtt.blob) {
+        invoiceAttachmentState190.blob = existingAtt.blob;
+        invoiceAttachmentState190.fileName = existingAtt.fileName || 'Příloha faktury';
+        invoiceAttachmentState190.mimeType = existingAtt.mimeType || existingAtt.blob.type || 'application/pdf';
+        invoiceAttachmentState190.size = existingAtt.size || existingAtt.blob.size || 0;
+        invoiceAttachmentState190.dirty = false;
+        await renderAttachmentPreview190();
+
+        // Also re-extract text in background so "Vybrat" buttons work even on reopened invoices
+        try {
+          const status = document.getElementById('invoiceImportStatus160');
+          const rawText = await extractTextFromBlob190(existingAtt.blob, invoiceAttachmentState190.mimeType, null);
+          if (rawText.trim()) {
+            invoiceText1812 = rawText;
+            const { data } = await runInvoiceExtraction190(rawText, invoiceAttachmentState190.fileName, activeServiceType);
+            invoiceData1812 = data;
+            const r = document.getElementById('invoiceRawText160'), w = document.getElementById('invoiceTextWrap160');
+            if (r) { r.value = cleanRawText190(rawText); w.hidden = false; }
+            if (status) status.innerHTML = `<strong>Načtena uložená příloha:</strong> ${E(invoiceAttachmentState190.fileName)}`;
+          }
+        } catch {}
+      }
+    }
+  });
+}
+
+async function buildParticipants150(invoiceId,inv){let old=(await all('invoiceLeaseParticipants')).filter(x=>Number(x.invoiceId)===Number(invoiceId));for(const x of old)await del('invoiceLeaseParticipants',x.id);let leases=(await all('leases')).filter(l=>Number(l.propertyId)===Number(S.p));for(const l of leases){let ov=overlap150(l.startDate,l.endDate,inv.periodFrom,inv.periodTo);if(!ov)continue;let unit=await get('units',l.unitId),settings=(await all('leaseServiceSettings')).filter(x=>Number(x.leaseId)===Number(l.id)&&x.serviceType===inv.serviceType),included=settings.length?settings[settings.length-1].included:true;await put('invoiceLeaseParticipants',{uuid:uid(),invoiceId,leaseId:l.id,unitId:l.unitId,included,overlapFrom:ov.from,overlapTo:ov.to,overlapDays:ov.days,personCount:(await all('leaseOccupants')).filter(x=>Number(x.leaseId)===Number(l.id)&&occupantIncluded153(x,'water')).length,areaM2:+unit?.area||0,createdAt:new Date().toISOString()})}}
 document.addEventListener('click',async e=>{let x;if(x=e.target.closest('[data-month-close]')){e.preventDefault();e.stopImmediatePropagation();$('#monthPickerDialog').close();return}if(x=e.target.closest('[data-reminder-close]')){e.preventDefault();e.stopImmediatePropagation();$('#reminderDialog').close();return}if(x=e.target.closest('[data-payment-close]')){e.preventDefault();e.stopImmediatePropagation();$('#paymentDialog').close();return}if(x=e.target.closest('[data-settlement-close]')){e.preventDefault();e.stopImmediatePropagation();$('#settlementDialog').close();return}if(x=e.target.closest('[data-reminder]')){e.preventDefault();e.stopImmediatePropagation();return openReminder(x.dataset.reminder)}if(x=e.target.closest('[data-close]')){e.preventDefault();e.stopImmediatePropagation();$('#modal').close();return}if(x=e.target.closest('[data-history-close]')){e.preventDefault();e.stopImmediatePropagation();$('#versionHistoryDialog').close();return}if(x=e.target.closest('#openVersionHistory')){e.preventDefault();let d=$('#versionHistoryDialog');d.showModal();d.scrollTop=0;requestAnimationFrame(()=>d.scrollTop=0);return}if(e.target.closest('dialog'))return;if(x=e.target.closest('[data-payment]'))return openPayment(x.dataset.payment);if(x=e.target.closest('[data-settlement]'))return openSettlement(x.dataset.settlement);if(x=e.target.closest('[data-order]'))return toggleOrder(x.dataset.order,x);if(x=e.target.closest('[data-move]')){e.stopPropagation();let item=x.closest('[data-order-id]'),parent=item?.parentElement,sibling=x.dataset.move==='up'?item?.previousElementSibling:item?.nextElementSibling;if(item&&sibling){x.dataset.move==='up'?parent.insertBefore(item,sibling):parent.insertBefore(sibling,item)}return;}if(x=e.target.closest('[data-edit-card]'))return form(x.dataset.editCard,S[x.dataset.editCard[0]]);if(x=e.target.closest('[data-overview-list]'))return openOverviewList(x.dataset.overviewList);if(x=e.target.closest('[data-property]'))return property(x.dataset.property);if(x=e.target.closest('[data-unit]'))return unit(x.dataset.unit);if(x=e.target.closest('[data-lease]'))return lease(x.dataset.lease);if(x=e.target.closest('[data-person]'))return form('person',x.dataset.person);if(x=e.target.closest('[data-deadline]'))return form('deadline',x.dataset.deadline);if(x=e.target.closest('[data-add]'))return form(x.dataset.add);if(x=e.target.closest('[data-back]'))return x.dataset.back==='overview'?overview():x.dataset.back==='properties'?properties():x.dataset.back==='property'?property(S.p):unit(S.u);if(x=e.target.closest('[data-go]'))return x.dataset.go==='overview'?overview():x.dataset.go==='properties'?properties():x.dataset.go==='deadlines'?deadlines():service();});$$('[data-close]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();$('#modal').close()});$('#newsAcknowledge').onclick=async e=>{e.preventDefault();await setting('lastSeenVersion',VERSION);$('#news').close()};$$('[data-history-close]').forEach(b=>b.onclick=e=>{e.preventDefault();$('#versionHistoryDialog').close()});$('#monthPickerButton').onclick=openMonthPicker;$('#monthPickerConfirm').onclick=confirmMonthPicker;$('#monthPickerDialog').addEventListener('click',e=>e.stopPropagation());$('#reminderDialog').addEventListener('click',e=>e.stopPropagation());$$('[data-reminder-close]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();$('#reminderDialog').close()}));$('#paymentForm').onsubmit=savePayment;$('#settlementForm').onsubmit=saveSettlement;$('#createPayment').onclick=()=>openPayment();$('#createPaymentRange').onclick=createPaymentRange;$('#markPaid').onclick=markPaymentPaid;$('#addSettlement').onclick=()=>openSettlement();$('#copyReminder').onclick=copyReminder;$('#settlementForm').oninput=e=>{if(!['periodFrom','periodTo'].includes(e.target.name))updateSettlementResult()};$('#settlementForm').elements.periodFrom.onchange=refreshCalculatedAdvances;$('#settlementForm').elements.periodTo.onchange=refreshCalculatedAdvances;$('#paymentDelete').onclick=async()=>{let id=Number($('#paymentForm').elements.id.value);if(id&&confirm('Smazat měsíční platbu?')){await del('monthlyPayments',id);$('#paymentDialog').close();renderPayments(await get('leases',S.l))}};$('#settlementDelete').onclick=async()=>{let id=Number($('#settlementForm').elements.id.value);if(id&&confirm('Smazat vyúčtování?')){await del('settlements',id);$('#settlementDialog').close();renderSettlements(await get('leases',S.l))}};$('#form').onsubmit=save;$('#addLease').onclick=()=>form('lease');$('#addTenant').onclick=()=>form('person');$('#endLease').onclick=async()=>{let l=await get('leases',S.l);if(confirm('Ukončit nájem?')){l.status='Ukončený';l.endDate=l.endDate||today();await put('leases',l);unit(S.u)}};$('#delete').onclick=async()=>{let{t,id}=S.form;if(!id)return;if(t==='person'){let links=(await all('leaseTenants')).filter(x=>Number(x.personId)===Number(id));if(links.length){alert('Nájemníka nelze smazat, protože je přiřazen k nájemnímu vztahu. Nejprve je nutné vědomě odstranit jeho vazbu v nájmu.');return}}if(confirm('Opravdu smazat?')){await del(store(t),id);$('#modal').close();refresh()}};$('#theme').onclick=async()=>{document.body.classList.toggle('dark');await setting('theme',document.body.classList.contains('dark')?'dark':'light')};
 document.addEventListener('change',async e=>{let x;if(x=e.target.closest('[data-lease-service150]')){let type=x.dataset.leaseService150,rows=(await all('leaseServiceSettings')).filter(y=>Number(y.leaseId)===Number(S.l)&&y.serviceType===type),q=rows[rows.length-1]||{uuid:uid(),leaseId:S.l,serviceType:type,validFrom:(await get('leases',S.l)).startDate||today(),validTo:'',createdAt:new Date().toISOString()};q.included=x.checked;q.updatedAt=new Date().toISOString();await put('leaseServiceSettings',q);toast('Nastavení služby bylo uloženo')}});
 document.addEventListener('click',async e=>{let x;if(x=e.target.closest('[data-feature-close]')){$('#featureDialog150').close();return}if(x=e.target.closest('[data-settlement150-close]')){$('#settlementDetail150').close();return}if(x=e.target.closest('[data-rule-delete156]')){if(confirm('Opravdu smazat pravidlo?')){await allocationRuleDelete156(x.dataset.ruleDelete156);$('#featureDialog150').close();await service()}return}if(x=e.target.closest('[data-rule-add155]'))return editRule155();if(x=e.target.closest('[data-rule-edit155]'))return editRule155(x.dataset.ruleEdit155);if(x=e.target.closest('[data-import-occupants153]'))return importOccupants153();if(x=e.target.closest('[data-meter-edit153]'))return editMeter153(x.dataset.meterEdit153);if(x=e.target.closest('[data-service-edit150]'))return editService150(x.dataset.serviceEdit150);if(x=e.target.closest('[data-add-occupant150]'))return editOccupant150();if(x=e.target.closest('[data-occupant-edit150]'))return editOccupant150(x.dataset.occupantEdit150);if(x=e.target.closest('[data-add-meter150]'))return addMeter150();if(x=e.target.closest('[data-meter-reading150]'))return addReading150(x.dataset.meterReading150);if(x=e.target.closest('[data-add-property-settlement150]'))return addPropertySettlement150();if(x=e.target.closest('[data-open-property-settlement150]'))return openPropertySettlement150(x.dataset.openPropertySettlement150);if(x=e.target.closest('[data-add-common159]'))return editInvoice150($('#commonService159').value);if(x=e.target.closest('[data-invoice-edit150]')){let q=await get('serviceInvoices',x.dataset.invoiceEdit150);return editInvoice150(q.serviceType,q.id)}});
@@ -78,31 +1459,14 @@ function ruleCoverage173(propertyId,serviceType,from,to){return allocationRulesA
 async function editPropertySettlement173(){let x=currentSettlement150;if(!x)return;let closed=['Uzavřené','Předané','Vyrovnané'].includes(x.status);openFeature150(closed?'Prohlédnout vyúčtování':'Upravit vyúčtování',field150('title','Název','text',x.title)+field150('periodFrom','Období od','date',x.periodFrom||'')+field150('periodTo','Období do','date',x.periodTo||'')+field150('createdDate','Datum vytvoření','date',x.createdDate)+field150('dueDate','Datum splatnosti','date',x.dueDate)+field150('status','Stav','select',x.status,'Rozpracované|Připravené ke kontrole|Uzavřené|Předané|Vyrovnané|Stornované')+field150('note','Poznámka','textarea',x.note||'')+(closed?'<div class="field wide"><button type="button" data-reopen-settlement173>Znovu otevřít k úpravě</button></div>':''),async(fd,form)=>{if(closed)return false;let from=fd.get('periodFrom'),to=fd.get('periodTo');if(from&&to&&to<from){markError153(form.elements.periodTo,'Konec období nesmí být před začátkem.');return false}Object.assign(x,{title:fd.get('title'),periodFrom:from,periodTo:to,createdDate:fd.get('createdDate'),dueDate:fd.get('dueDate'),status:fd.get('status'),note:fd.get('note'),locked:['Uzavřené','Předané','Vyrovnané'].includes(fd.get('status')),updatedAt:new Date().toISOString()});await put('propertySettlements',x);currentSettlement150=x;$('#settlementTitle150').textContent=x.title;await renderInvoices150();await renderPropertySettlements150();return true});if(closed)requestAnimationFrame(()=>$('#featureForm150').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=true))}
 const openPropertySettlementBase173=openPropertySettlement150;
 openPropertySettlement150=async function(id){await openPropertySettlementBase173(id);let host=$('#settlementInvoices150');if(host){let x=currentSettlement150,info=document.createElement('section');info.className='settlement-info173';info.innerHTML=`<div><b>Období vyúčtování</b><span>${x.periodFrom&&x.periodTo?fmt(x.periodFrom)+' – '+fmt(x.periodTo):'Období zatím není nastaveno'}</span><small>${E(x.status||'Rozpracované')}</small></div><button type="button" data-edit-property-settlement173>${['Uzavřené','Předané','Vyrovnané'].includes(x.status)?'Prohlédnout':'Upravit'}</button>`;host.prepend(info)}};
-async function deleteInvoice173(id){let inv=await get('serviceInvoices',id);if(!inv)return;if(!confirm('Opravdu smazat fakturu?'))return;for(const p of (await all('invoiceLeaseParticipants')).filter(x=>Number(x.invoiceId)===Number(id)))await del('invoiceLeaseParticipants',p.id);await del('serviceInvoices',id);$('#featureDialog150').close();await renderInvoices150();toast('Faktura byla smazána')}
-// Close buttons must work even when a long form has validation errors.
+async function deleteInvoice173(id){let inv=await get('serviceInvoices',id);if(!inv)return;if(!confirm('Opravdu smazat fakturu včetně uložené přílohy?'))return;for(const p of (await all('invoiceLeaseParticipants')).filter(x=>Number(x.invoiceId)===Number(id)))await del('invoiceLeaseParticipants',p.id);for(const f of (await all('invoiceFiles')).filter(x=>Number(x.invoiceId)===Number(id)))await del('invoiceFiles',f.id);await del('serviceInvoices',id);resetAttachmentState190();$('#featureDialog150').close();await renderInvoices150();toast('Faktura byla smazána')}
+
 document.addEventListener('click',async e=>{let b;if(b=e.target.closest('[data-feature-close]')){e.preventDefault();e.stopImmediatePropagation();$('#featureDialog150').close();return}if(b=e.target.closest('[data-settlement150-close]')){e.preventDefault();e.stopImmediatePropagation();$('#settlementDetail150').close();return}if(b=e.target.closest('[data-invoice-delete173]')){e.preventDefault();e.stopImmediatePropagation();return deleteInvoice173(b.dataset.invoiceDelete173)}if(b=e.target.closest('[data-rule-order173]')){e.preventDefault();return toggleRuleOrder173(b)}if(b=e.target.closest('[data-rule-move173]')){e.preventDefault();e.stopPropagation();let item=b.closest('.rule-property173'),sib=b.dataset.ruleMove173==='up'?item.previousElementSibling:item.nextElementSibling;if(item&&sib)b.dataset.ruleMove173==='up'?item.parentElement.insertBefore(item,sib):item.parentElement.insertBefore(sib,item);return}if(b=e.target.closest('[data-edit-property-settlement173]'))return editPropertySettlement173();if(b=e.target.closest('[data-reopen-settlement173]')){e.preventDefault();currentSettlement150.status='Rozpracované';currentSettlement150.locked=false;currentSettlement150.updatedAt=new Date().toISOString();await put('propertySettlements',currentSettlement150);$('#featureDialog150').close();await renderInvoices150();await renderPropertySettlements150();toast('Vyúčtování bylo znovu otevřeno')}} ,true);
 
-/* v1.7.4 */
+/* v1.7.4 / v1.9.0 layout helper */
 function fieldWrap174(form,name){return form?.elements?.[name]?.closest('.field,.check-row150')||null}
-function arrangeForm174(){let d=$('#featureDialog150'),f=$('#featureForm150'),g=$('#featureFields150');if(!d?.open||!f||!g)return;d.classList.remove('invoice174','settlement174');g.querySelectorAll('.full174').forEach(x=>x.classList.remove('full174'));let invoice=f.elements.invoiceNumber&&f.elements.periodFrom&&f.elements.totalCost,settlement=f.elements.title&&f.elements.status&&f.elements.createdDate&&!f.elements.invoiceNumber;if(invoice){d.classList.add('invoice174');let order=['supplier','invoiceNumber','periodFrom','periodTo','issueDate','dueDate','consumption','consumptionUnit','totalCost','supplierAdvances','supplierBalance','allocationAmount','included','confirmed','note'];let imp=g.querySelector('.invoice-import160');if(imp){imp.classList.add('full174');g.appendChild(imp)}order.forEach(n=>{let w=fieldWrap174(f,n);if(w)g.appendChild(w)});['supplier','invoiceNumber','included','confirmed','note'].forEach(n=>fieldWrap174(f,n)?.classList.add('full174'))}else if(settlement){d.classList.add('settlement174');['title','status','periodFrom','periodTo','createdDate','dueDate','note'].forEach(n=>{let w=fieldWrap174(f,n);if(w)g.appendChild(w)});fieldWrap174(f,'note')?.classList.add('full174')}let delBtn=g.querySelector('[data-invoice-delete173]'),actions=f.querySelector(':scope > .actions');if(delBtn&&actions){let holder=delBtn.closest('.field');delBtn.classList.add('footer-delete174');actions.insertBefore(delBtn,actions.firstChild);actions.classList.add('actions174');holder?.remove()}if(invoice){g.querySelectorAll(':scope > .checkbox-row175').forEach(row=>{[...row.children].forEach(x=>g.insertBefore(x,row));row.remove()});let included=fieldWrap174(f,'included'),confirmed=fieldWrap174(f,'confirmed');if(included&&confirmed){let row=document.createElement('div');row.className='checkbox-row175 full174';g.insertBefore(row,included);row.append(included,confirmed)}}}
+function arrangeForm174(){let d=$('#featureDialog150'),f=$('#featureForm150'),g=$('#featureFields150');if(!d?.open||!f||!g)return;d.classList.remove('invoice174','settlement174','has-preview190');g.querySelectorAll('.full174').forEach(x=>x.classList.remove('full174'));let invoice=f.elements.invoiceNumber&&f.elements.periodFrom&&f.elements.totalCost,settlement=f.elements.title&&f.elements.status&&f.elements.createdDate&&!f.elements.invoiceNumber;if(invoice){d.classList.add('invoice174');if(invoiceAttachmentState190.blob)d.classList.add('has-preview190')}else if(settlement){d.classList.add('settlement174');['title','status','periodFrom','periodTo','createdDate','dueDate','note'].forEach(n=>{let w=fieldWrap174(f,n);if(w)g.appendChild(w)});fieldWrap174(f,'note')?.classList.add('full174')}}
 const openFeatureBase174=openFeature150;openFeature150=function(title,html,save){openFeatureBase174(title,html,save);requestAnimationFrame(arrangeForm174)};
-
-/* v1.7.5: jediné tlačítko Smazat a checkboxy v jednom řádku */
-const openFeatureBase175=openFeature150;
-openFeature150=function(title,html,save){
-  const actions=$('#featureForm150')?.querySelector(':scope > .actions');
-  actions?.querySelectorAll('[data-invoice-delete173]').forEach(x=>x.remove());
-  actions?.classList.remove('actions174');
-  openFeatureBase175(title,html,save);
-  requestAnimationFrame(()=>{
-    const form=$('#featureForm150'),fields=$('#featureFields150');if(!form||!fields)return;
-    fields.querySelectorAll('.checkbox-row175').forEach(row=>{[...row.children].forEach(x=>fields.insertBefore(x,row));row.remove()});
-    const included=fieldWrap174(form,'included'),confirmed=fieldWrap174(form,'confirmed');
-    if(included&&confirmed){let row=document.createElement('div');row.className='checkbox-row175 full174';included.parentNode.insertBefore(row,included);row.append(included,confirmed)}
-    const buttons=[...form.querySelectorAll('[data-invoice-delete173]')];buttons.slice(0,-1).forEach(x=>x.remove());
-    arrangeForm174();
-  });
-};
 
 /* v1.7.6: pevné ovládací prvky formuláře */
 let featureDeleteId176=null;
@@ -112,9 +1476,8 @@ const openFeatureBase176=openFeature150;
 openFeature150=function(title,html,save){let isInvoice=/fakturu|náklad/i.test(title);if(!isInvoice){featureDeleteId176=null;let b=$('#featureDelete176');if(b){b.classList.add('hidden');b.dataset.invoiceId=''}}return openFeatureBase176(title,html,save)};
 const permanentDelete176=$('#featureDelete176');
 if(permanentDelete176)permanentDelete176.addEventListener('click',async e=>{e.preventDefault();e.stopImmediatePropagation();let id=Number(permanentDelete176.dataset.invoiceId||featureDeleteId176);if(id)await deleteInvoice173(id)},true);
-$('#featureDialog150')?.addEventListener('close',()=>{featureDeleteId176=null;if(permanentDelete176){permanentDelete176.classList.add('hidden');permanentDelete176.dataset.invoiceId=''}});
+$('#featureDialog150')?.addEventListener('close',()=>{featureDeleteId176=null;resetAttachmentState190();$('#featureDialog150')?.classList.remove('has-preview190');if(permanentDelete176){permanentDelete176.classList.add('hidden');permanentDelete176.dataset.invoiceId=''}});
 init();
-
 
 /* v1.8.0: výpočtové jádro vyúčtování */
 const CALC_METHODS180={
@@ -126,68 +1489,11 @@ function days180(a,b){return daysInclusive185(a,b)}
 function addDay180(d,n){let x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
 function prorate180(inv,from,to){let ov=overlap150(inv.periodFrom,inv.periodTo,from,to);if(!ov)return null;let total=days180(inv.periodFrom,inv.periodTo);return{...ov,sourceDays:total,cents:Math.round((inv.allocationAmountCents||0)*ov.days/total),partial:ov.days!==total}}
 function largestRemainder180(amount,rows){let total=rows.reduce((s,x)=>s+x.weight,0);if(!total)return rows.map(x=>({...x,cents:0}));let raw=rows.map(x=>({...x,raw:amount*x.weight/total})),base=raw.map(x=>({...x,cents:Math.floor(x.raw)})),left=amount-base.reduce((s,x)=>s+x.cents,0);base.sort((a,b)=>(b.raw-b.cents)-(a.raw-a.cents)||String(a.key).localeCompare(String(b.key)));for(let i=0;i<left;i++)base[i%base.length].cents++;return base.sort((a,b)=>a.order-b.order)}
-async function weights180(inv,from,to){let leases=(await all('leases')).filter(l=>Number(l.propertyId)===Number(currentSettlement150.propertyId)),units=await all('units'),occ=await all('leaseOccupants'),readings=await all('meterReadings'),meters=await all('meters'),method=CALC_METHODS180[inv.allocationMethodSnapshot]||null,rows=[],warnings=[];for(const l of leases){let ov=overlap150(l.startDate||from,l.endDate||to,from,to);if(!ov)continue;let unit=units.find(u=>Number(u.id)===Number(l.unitId));if(!unit)continue;let settings=(await all('leaseServiceSettings')).filter(x=>Number(x.leaseId)===Number(l.id)&&x.serviceType===inv.serviceType);if(settings.length&&settings[settings.length-1].included===false)continue;let weight=0,detail='';if(method==='personDays'){for(const o of occ.filter(x=>Number(x.leaseId)===Number(l.id)&&occupantIncluded153(x,inv.serviceType))){let q=overlap150(from,to,o.validFrom||l.startDate,o.validTo||l.endDate);if(q)weight+=q.days}detail=weight+' osobodnů'}else if(method==='areaDays'){weight=(Number(unit.area)||0)*ov.days;detail=`${Number(unit.area)||0} m² × ${ov.days} dní`}else if(method==='units'){weight=ov.days;detail=ov.days+' dní účasti'}else if(method==='consumption'){let ms=meters.filter(m=>Number(m.unitId)===Number(unit.id)&&m.active!==false&&(m.meterType||'').includes('Vodoměr'));let consumption=0;for(const m of ms){let rr=readings.filter(r=>Number(r.meterId)===Number(m.id)).sort((a,b)=>a.readingDate.localeCompare(b.readingDate)),before=[...rr].reverse().find(r=>r.readingDate<=from),after=rr.find(r=>r.readingDate>=to);if(before&&after&&Number(after.readingValue)>=Number(before.readingValue))consumption+=Number(after.readingValue)-Number(before.readingValue)}weight=consumption;detail=consumption+' m³';if(!ms.length||!consumption)warnings.push(`Chybí použitelná spotřeba pro ${unit.name}.`)}else{warnings.push(`Metoda „${inv.allocationMethodSnapshot}“ zatím vyžaduje ruční kontrolu.`)}rows.push({key:l.id,order:rows.length,lease:l,unit,weight,detail})}return{rows,method,warnings}}
-async function calculateSettlement180(){let s=currentSettlement150;if(!s)return;let errors=[],warnings=[],info=[];if(!s.periodFrom||!s.periodTo)errors.push('Vyúčtování nemá vyplněné období.');else{if(s.periodTo<s.periodFrom)errors.push('Konec období je před začátkem.');if(days180(s.periodFrom,s.periodTo)>366)errors.push('Zúčtovací období přesahuje 12 měsíců.')}let invs=(await all('serviceInvoices')).filter(x=>Number(x.settlementId)===Number(s.id)&&x.included!==false);if(!invs.length)errors.push('Vyúčtování neobsahuje žádnou zahrnutou fakturu.');let services=[],grand=0;if(!errors.length)for(const inv of invs){let name=ruleServiceName155(inv.serviceType),pr=prorate180(inv,s.periodFrom,s.periodTo);if(!pr){warnings.push(`${name}: faktura leží mimo zúčtovací období.`);continue}let liveRules=(await allocationRulesAll156()).filter(q=>Number(q.propertyId)===Number(s.propertyId)&&q.serviceType===inv.serviceType&&q.active&&q.validFrom<=pr.to&&(!q.validTo||q.validTo>=pr.from)).sort((a,b)=>(b.validFrom||'').localeCompare(a.validFrom||'')),liveRule=liveRules[0]||null;if(liveRule){inv.allocationRuleId=liveRule.id;inv.allocationMethodSnapshot=liveRule.method;inv.allocationRuleFrom=liveRule.validFrom||'';inv.allocationRuleTo=liveRule.validTo||'';inv.rulePending=false}else{inv.allocationRuleId=null;inv.rulePending=true}if(!inv.confirmed)errors.push(`${name}: faktura ${inv.invoiceNumber||'bez čísla'} není potvrzena.`);if(!liveRule)errors.push(`${name}: chybí aktivní pravidlo rozúčtování pro dané období.`);if(!(inv.allocationAmountCents>0))errors.push(`${name}: částka k rozúčtování musí být vyšší než nula.`);let w=await weights180(inv,pr.from,pr.to);warnings.push(...w.warnings.map(x=>`${name}: ${x}`));if(!w.method)errors.push(`${name}: metoda „${inv.allocationMethodSnapshot||'neurčena'}“ není ve výpočtu podporována.`);let totalWeight=w.rows.reduce((x,y)=>x+y.weight,0);if(!totalWeight)errors.push(`${name}: nulový základ rozdělení.`);let allocated=totalWeight?largestRemainder180(pr.cents,w.rows):[];services.push({inv,name,pr,method:inv.allocationMethodSnapshot,totalWeight,rows:allocated});grand+=pr.cents;if(pr.partial)warnings.push(`${name}: faktura byla krácena podle dnů (${pr.days} z ${pr.sourceDays}).`)}info.push(`${services.length} služeb / faktur bylo zahrnuto do náhledu.`);info.push(`Celkové náklady k rozdělení: ${moneyCents(grand)}.`);let result={version:VERSION,settlementId:s.id,calculatedAt:new Date().toISOString(),periodFrom:s.periodFrom,periodTo:s.periodTo,errors,warnings,info,services,totalCents:grand};await setting('calculation180:'+s.id,result);renderCalculation180(result);if(!errors.length){s.status='Připravené ke kontrole';s.calculationUpdatedAt=result.calculatedAt;s.updatedAt=result.calculatedAt;await put('propertySettlements',s);await renderPropertySettlements150();toast('Náhled vyúčtování byl vypočten')}else toast(`Výpočet má ${errors.length} blokujících chyb`)}
-function renderCalculation180(r){let host=$('#settlementCalculation180');if(!host)return;let group=(title,rows,cls)=>rows.length?`<section class="check-group180 ${cls}"><h3>${title} (${rows.length})</h3>${rows.map(x=>`<p>${E(x)}</p>`).join('')}</section>`:'';let services=r.services.map(s=>`<details class="calc-service180" open><summary><span>${E(s.name)}</span><b>${moneyCents(s.pr.cents)}</b></summary><p>${fmt(s.pr.from)} – ${fmt(s.pr.to)} • ${E(s.method)}${s.pr.partial?` • kráceno ${s.pr.days}/${s.pr.sourceDays} dní`:''}</p><div class="calc-rows180">${s.rows.map(x=>`<div><span><b>${E(x.unit.name||'Jednotka')}</b><small>${E(x.detail)}</small></span><strong>${moneyCents(x.cents)}</strong></div>`).join('')||'<p>Bez výsledků.</p>'}</div></details>`).join('');host.innerHTML=`<div class="calc-head180"><div><h3>Kontrolní náhled výpočtu</h3><p>${fmt(r.periodFrom)} – ${fmt(r.periodTo)}</p></div><strong>${moneyCents(r.totalCents)}</strong></div>${group('Blokující chyby',r.errors,'error')}${group('Varování',r.warnings,'warning')}${group('Informace',r.info,'info')}<div class="calc-services180">${services}</div>`}
-const openPropertySettlementBase180=openPropertySettlement150;
-openPropertySettlement150=async function(id){await openPropertySettlementBase180(id);let host=$('#settlementInvoices150');if(!host)return;let tools=document.createElement('section');tools.className='calc-tools180';tools.innerHTML='<button type="button" data-calculate180>Vypočítat náhled vyúčtování</button><small>Výpočet nic neuzavírá a nemění zdrojové faktury.</small><div id="settlementCalculation180"></div>';host.appendChild(tools);let saved=await setting('calculation180:'+id);if(saved)renderCalculation180(saved)};
-document.addEventListener('click',e=>{let b=e.target.closest('[data-calculate180]');if(b){e.preventDefault();calculateSettlement180()}},true);
-
-/* v1.8.1 */
-document.addEventListener('change',async e=>{let x=e.target.closest('[data-service-toggle181]');if(!x)return;let row=await get('propertyServices',x.dataset.serviceId181);if(!row)return;row[x.dataset.serviceToggle181]=x.checked;row.updatedAt=new Date().toISOString();if(x.dataset.serviceToggle181==='active'&&!x.checked){row.defaultIncluded=false;let card=x.closest('.service-card181');let q=card?.querySelector('[data-service-toggle181=defaultIncluded]');if(q)q.checked=false}await put('propertyServices',row);let card=x.closest('.service-card181'),p=card?.querySelector('p'),s=card?.querySelector('small');if(p)p.textContent=p.textContent.replace(/ • (Aktivní|Neaktivní)$/,' • '+(row.active?'Aktivní':'Neaktivní'));if(s)s.textContent='Výchozí zahrnutí: '+(row.defaultIncluded?'Ano':'Ne');toast('Nastavení služby bylo uloženo')});
-
-/* v1.8.2 */
-async function ensureRules182(){
-  let ps=await all('properties'),rs=await allocationRulesAll156(),y=new Date().getFullYear();
-  for(const p of ps) for(const [type,m] of Object.entries(svcMeta150)) if(!rs.some(x=>Number(x.propertyId)===Number(p.id)&&x.serviceType===type)){
-    await allocationRulePut156({uuid:uid(),propertyId:p.id,serviceType:type,method:m.method==='Počet vyústění'||m.method==='Počet zásuvek'?'Počet jednotek':m.method,validFrom:`${y}-01-01`,validTo:'',basis:'Písemné ujednání',active:true,note:'Výchozí pravidlo. Upravte podle dohody pro nemovitost.',createdAt:new Date().toISOString()});
-  }
-}
-ensureRules155=ensureRules182;
-const parseBase182=genericInvoice170;
-genericInvoice170=function(text,name){
-  let d=parseBase182(text,name),p=firstPage171(text),c=d._confidence||{},set=(k,v,reason)=>{if(v==null||v==='')return;d[k]=String(v);c[k]={value:String(v),score:99,reason}};
-  const date='(\\d{1,2}\\s*[.]\\s*\\d{1,2}\\s*[.]\\s*\\d{4})';
-  let inv=p.match(/Číslo\s+faktury\s*[:\-]?\s*([A-Z0-9][A-Z0-9\/-]{4,})/i); if(inv)set('invoiceNumber',inv[1],'Číslo bylo nalezeno přímo u popisku Číslo faktury.');
-  let per=p.match(new RegExp('Zúčtovací\\s+období\\s*[:\\-]?\\s*'+date+'\\s*(?:-|–|až|do)\\s*'+date,'i')); if(per){set('periodFrom',normDate160(per[1].replace(/\s/g,'')),'Začátek zúčtovacího období.');set('periodTo',normDate160(per[2].replace(/\s/g,'')),'Konec zúčtovacího období.');}
-  for(const [k,label] of [['issueDate','Datum vystavení'],['dueDate','Datum splatnosti']]){let m=p.match(new RegExp(label+'\\s*[:\\-]?\\s*'+date,'i'));if(m)set(k,normDate160(m[1].replace(/\s/g,'')),label+' bylo nalezeno u jednoznačného popisku.');}
-  let supplier=p.match(/DODAVATEL\s+([^\n]+(?:s\.r\.o\.|a\.s\.))/i);if(supplier)set('supplier',supplier[1].trim(),'Dodavatel byl nalezen v označeném bloku.');
-  let qty=p.match(/(\d{1,3}(?:[ \u00a0]\d{3})*(?:[,\.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|měsíců)/i);if(qty){set('consumption',num160(qty[1]),'Množství bylo nalezeno v položce služby.');d.consumptionUnit=qty[2].replace('m3','m³');}
-  let total=p.match(/ČÁSTKA\s+K\s+ÚHRADĚ\s*(\d{1,3}(?:[ \u00a0]\d{3})*,\d{2})\s*Kč/i)||p.match(/Částka\s+k\s+rozúčtování\s*:\s*(\d{1,3}(?:[ \u00a0]\d{3})*,\d{2})\s*Kč/i);if(total){let v=num160(total[1]);set('totalCost',v,'Celková částka byla nalezena v souhrnu.');set('allocationAmount',v,'Částka k rozúčtování odpovídá celkovým nákladům.');}
-  // Nepovažovat chybějící zálohy a saldo za ověřenou nulu.
-  if(!/záloh|přijaté platby/i.test(p)){d.supplierAdvances='';delete c.supplierAdvances}
-  if(!/doplatek|nedoplatek|přeplatek/i.test(p)){d.supplierBalance='';delete c.supplierBalance}
-  d._confidence=c;return d;
-};
-// Sbalitelná sekce nejbližších termínů a zapamatování stavu.
-document.addEventListener('DOMContentLoaded',async()=>{let h=[...document.querySelectorAll('.tile-section-head')].find(x=>x.querySelector('h2')?.textContent.includes('Nejbližší termíny'));if(!h)return;h.classList.add('collapsible182');let b=document.createElement('button');b.type='button';b.className='collapse182';let collapsed=await setting('upcomingCollapsed182')===true,box=$('#upcoming'),sync=()=>{box.hidden=collapsed;b.textContent=collapsed?'Rozbalit':'Sbalit';b.setAttribute('aria-expanded',String(!collapsed))};b.onclick=async()=>{collapsed=!collapsed;await setting('upcomingCollapsed182',collapsed);sync()};h.appendChild(b);sync()});
-
-/* v1.8.3: poziční vytěžení faktur */
-function layoutItems183(text){return String(text||'').split('\n').filter(x=>x.startsWith('@@')).map(x=>{let m=x.match(/^@@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)@@(.*)$/);return m?{x:+m[1],y:+m[2],s:m[3].trim()}:null}).filter(Boolean)}
-function valueNear183(items,labelRe,valueRe){let labels=items.filter(i=>labelRe.test(i.s));for(const l of labels){let c=items.filter(i=>i!==l&&Math.abs(i.x-l.x)<90&&l.y-i.y>=8&&l.y-i.y<=28).sort((a,b)=>Math.abs(a.x-l.x)-Math.abs(b.x-l.x)||Math.abs((l.y-15)-a.y)-Math.abs((l.y-15)-b.y));for(const i of c){let m=i.s.match(valueRe);if(m)return m[1]||m[0]}}
- return ''}
-function cleanRaw183(text){return String(text||'').split('\n').filter(x=>!x.startsWith('@@')).join('\n')}
-const parserBase183=genericInvoice170;
-genericInvoice170=function(text,name){let d=parserBase183(text,name),items=layoutItems183(text),c=d._confidence||{},set=(k,v,r)=>{if(v==null||v==='')return;d[k]=String(v);c[k]={value:String(v),score:99,reason:r}};
- const code=/([A-Z0-9][A-Z0-9\/-]{4,})/i,date=/(\d{1,2}\s*[.]\s*\d{1,2}\s*[.]\s*\d{4})/,amount=/(\d{1,3}(?:[ \u00a0]\d{3})*,\d{2})/;
- let v=valueNear183(items,/^Číslo faktury$/i,code);if(v&&!/VARIABIL|SYMBOL|DATUM|OBDOBÍ/i.test(v))set('invoiceNumber',v,'Hodnota je ve stejném sloupci přímo pod popiskem Číslo faktury.');else{d.invoiceNumber='';delete c.invoiceNumber}
- v=valueNear183(items,/^Datum vystavení$/i,date);if(v)set('issueDate',normDate160(v.replace(/\s/g,'')),'Datum je ve stejném sloupci pod popiskem Datum vystavení.');
- v=valueNear183(items,/^Datum splatnosti$/i,date);if(v)set('dueDate',normDate160(v.replace(/\s/g,'')),'Datum je ve stejném sloupci pod popiskem Datum splatnosti.');
- let period=valueNear183(items,/^Zúčtovací období$/i,/(\d{1,2}\s*[.]\s*\d{1,2}\s*[.]\s*\d{4}\s*[-–]\s*\d{1,2}\s*[.]\s*\d{1,2}\s*[.]\s*\d{4})/);if(period){let ds=period.match(/\d{1,2}\s*[.]\s*\d{1,2}\s*[.]\s*\d{4}/g)||[];if(ds[0])set('periodFrom',normDate160(ds[0].replace(/\s/g,'')),'Začátek je v poli Zúčtovací období.');if(ds[1])set('periodTo',normDate160(ds[1].replace(/\s/g,'')),'Konec je v poli Zúčtovací období.')}
- v=valueNear183(items,/^ČÁSTKA K ÚHRADĚ$/i,amount);if(v){v=num160(v);set('totalCost',v,'Částka je přímo v souhrnu ČÁSTKA K ÚHRADĚ.');set('allocationAmount',v,'Částka k rozúčtování byla převzata z celkového nákladu.')}
- let qty=items.map(i=>i.s).find(s=>/^\d[\d \u00a0]*(?:[,\.]\d+)?\s*(m³|m3|kWh|MWh|GJ|měsíců)$/i.test(s));if(qty){let m=qty.match(/^(\d[\d \u00a0]*(?:[,\.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|měsíců)$/i);set('consumption',num160(m[1]),'Množství bylo nalezeno v položce služby.');d.consumptionUnit=m[2].replace('m3','m³')}
- d._confidence=c;return d};
-extractInvoice160=async function(file,status){if(file.type!=='application/pdf')return ocr160(file,status);status.textContent='Načítám PDF…';let P=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';let pdf=await P.getDocument({data:await file.arrayBuffer()}).promise,text='',markers='';for(let i=1;i<=Math.min(pdf.numPages,8);i++){let page=await pdf.getPage(i),c=await page.getTextContent(),rows=new Map();for(const it of c.items){let x=it.transform?.[4]||0,y=it.transform?.[5]||0,s=String(it.str||'').trim();if(s)markers+=`\n@@P${i},${x.toFixed(1)},${y.toFixed(1)}@@${s}`;let yy=Math.round(y),key=[...rows.keys()].find(k=>Math.abs(k-yy)<=2)??yy;if(!rows.has(key))rows.set(key,[]);rows.get(key).push({x,s:it.str})}text+=`\n--- PAGE ${i} ---\n`+[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,v])=>v.sort((a,b)=>a.x-b.x).map(z=>z.s).join(' ')).join('\n')}if(text.replace(/\s/g,'').length>80)return markers+'\n'+text;let o='';for(let i=1;i<=Math.min(pdf.numPages,3);i++){status.textContent=`OCR stránky ${i}…`;let page=await pdf.getPage(i),v=page.getViewport({scale:1.5}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;o+='\n'+await ocr160(c,status)}return o};
-const applyBase183=applyInvoice160;applyInvoice160=function(form,d,text){applyBase183(form,d,cleanRaw183(text))};
-
-
-/* v1.8.4: oprava výpočtu, sloučení výsledků a opakovaný přepočet */
 async function weights184(inv,from,to){
- const leases=(await all('leases')).filter(l=>Number(l.propertyId)===Number(currentSettlement150.propertyId)),units=await all('units'),occ=await all('leaseOccupants'),readings=await all('meterReadings'),meters=await all('meters'),settingsAll=await all('leaseServiceSettings'),method=CALC_METHODS180[inv.allocationMethodSnapshot]||null,parts=[],warnings=[];
+ const leases=(await all('leases')).filter(l=>Number(l.propertyId)===Number(currentSettlement150.propertyId)),units=await all('units'),occ=await all('leaseOccupants'),readings=await all('meterReadings'),meters=await all('meters'),method=CALC_METHODS180[inv.allocationMethodSnapshot]||null,parts=[],warnings=[];
  for(const l of leases){
   const ov=overlap150(l.startDate||from,l.endDate||to,from,to);if(!ov)continue;
   const unit=units.find(u=>Number(u.id)===Number(l.unitId));if(!unit)continue;
-  
   let weight=0,detail='';
   if(method==='personDays'){
    for(const o of occ.filter(x=>Number(x.leaseId)===Number(l.id)&&occupantIncluded153(x,inv.serviceType))){const q=overlap150(ov.from,ov.to,o.validFrom||l.startDate||from,o.validTo||l.endDate||to);if(q)weight+=q.days}
@@ -202,11 +1508,21 @@ async function weights184(inv,from,to){
  for(const g of grouped){if(method==='personDays')g.detail=g.weight+' osobodnů';else if(method==='areaDays')g.detail=`${Number(g.unit.area)||0} m² × ${g.details.reduce((a,x)=>a+x.days,0)} dní`;else if(method==='units'){g.weight=1;g.detail='1 zahrnutá jednotka'}else if(method==='consumption')g.detail=g.weight+' m³'}
  return{rows:grouped,method,warnings};
 }
-weights180=weights184;
+const weights180=weights184;
+async function calculateSettlement180(){let s=currentSettlement150;if(!s)return;let errors=[],warnings=[],info=[];if(!s.periodFrom||!s.periodTo)errors.push('Vyúčtování nemá vyplněné období.');else{if(s.periodTo<s.periodFrom)errors.push('Konec období je před začátkem.');if(days180(s.periodFrom,s.periodTo)>366)errors.push('Zúčtovací období přesahuje 12 měsíců.')}let invs=(await all('serviceInvoices')).filter(x=>Number(x.settlementId)===Number(s.id)&&x.included!==false);if(!invs.length)errors.push('Vyúčtování neobsahuje žádnou zahrnutou fakturu.');let services=[],grand=0;if(!errors.length)for(const inv of invs){let name=ruleServiceName155(inv.serviceType),pr=prorate180(inv,s.periodFrom,s.periodTo);if(!pr){warnings.push(`${name}: faktura leží mimo zúčtovací období.`);continue}let liveRules=(await allocationRulesAll156()).filter(q=>Number(q.propertyId)===Number(s.propertyId)&&q.serviceType===inv.serviceType&&q.active&&q.validFrom<=pr.to&&(!q.validTo||q.validTo>=pr.from)).sort((a,b)=>(b.validFrom||'').localeCompare(a.validFrom||'')),liveRule=liveRules[0]||null;if(liveRule){inv.allocationRuleId=liveRule.id;inv.allocationMethodSnapshot=liveRule.method;inv.allocationRuleFrom=liveRule.validFrom||'';inv.allocationRuleTo=liveRule.validTo||'';inv.rulePending=false}else{inv.allocationRuleId=null;inv.rulePending=true}if(!inv.confirmed)errors.push(`${name}: faktura ${inv.invoiceNumber||'bez čísla'} není potvrzena.`);if(!liveRule)errors.push(`${name}: chybí aktivní pravidlo rozúčtování pro dané období.`);if(!(inv.allocationAmountCents>0))errors.push(`${name}: částka k rozúčtování musí být vyšší než nula.`);let w=await weights180(inv,pr.from,pr.to);warnings.push(...w.warnings.map(x=>`${name}: ${x}`));if(!w.method)errors.push(`${name}: metoda „${inv.allocationMethodSnapshot||'neurčena'}“ není ve výpočtu podporována.`);let totalWeight=w.rows.reduce((x,y)=>x+y.weight,0);if(!totalWeight)errors.push(`${name}: nulový základ rozdělení.`);let allocated=totalWeight?largestRemainder180(pr.cents,w.rows):[];services.push({inv,name,pr,method:inv.allocationMethodSnapshot,totalWeight,rows:allocated});grand+=pr.cents;if(pr.partial)warnings.push(`${name}: faktura byla krácena podle dnů (${pr.days} z ${pr.sourceDays}).`)}info.push(`${services.length} služeb / faktur bylo zahrnuto do náhledu.`);info.push(`Celkové náklady k rozdělení: ${moneyCents(grand)}.`);let result={version:VERSION,settlementId:s.id,calculatedAt:new Date().toISOString(),periodFrom:s.periodFrom,periodTo:s.periodTo,errors,warnings,info,services,totalCents:grand};await setting('calculation180:'+s.id,result);renderCalculation180(result);if(!errors.length){s.status='Připravené ke kontrole';s.calculationUpdatedAt=result.calculatedAt;s.updatedAt=result.calculatedAt;await put('propertySettlements',s);await renderPropertySettlements150();toast('Náhled vyúčtování byl vypočten')}else toast(`Výpočet má ${errors.length} blokujících chyb`)}
 function renderCalculation184(r){let host=$('#settlementCalculation180');if(!host)return;let group=(title,rows,cls)=>rows.length?`<section class="check-group180 ${cls}"><h3>${title} (${rows.length})</h3>${rows.map(x=>`<p>${E(x)}</p>`).join('')}</section>`:'';let services=r.services.map(s=>`<details class="calc-service180" open><summary><span>${E(s.name)}</span><b>${moneyCents(s.pr.cents)}</b></summary><p>${fmt(s.pr.from)} – ${fmt(s.pr.to)} • ${E(s.method)}${s.pr.partial?` • kráceno ${s.pr.days}/${s.pr.sourceDays} dní`:''}</p><div class="calc-rows180">${s.rows.map(x=>`<div><span><b>${E(x.unit.name||'Jednotka')}</b><small>${E(x.detail)}</small>${x.details&&x.details.length>1?`<details class="calc-detail184"><summary>Rozpad období (${x.details.length})</summary>${x.details.map(d=>`<p>${fmt(d.from)} – ${fmt(d.to)}: ${E(d.detail)}</p>`).join('')}</details>`:''}</span><strong>${moneyCents(x.cents)}</strong></div>`).join('')||'<p>Bez výsledků.</p>'}</div></details>`).join(''),stamp=r.calculatedAt?new Date(r.calculatedAt).toLocaleString('cs-CZ'):'';host.innerHTML=`<div class="calc-actions184"><button type="button" data-calculate180>Přepočítat vyúčtování</button><small>Poslední výpočet: ${E(stamp||'neuvedeno')}</small></div><div class="calc-head180"><div><h3>Kontrolní náhled výpočtu</h3><p>${fmt(r.periodFrom)} – ${fmt(r.periodTo)}</p></div><strong>${moneyCents(r.totalCents)}</strong></div>${group('Blokující chyby',r.errors,'error')}${group('Varování',r.warnings,'warning')}${group('Informace',r.info,'info')}<div class="calc-services180">${services}</div><div class="calc-actions184 bottom"><button type="button" data-calculate180>Přepočítat vyúčtování</button></div>`}
-renderCalculation180=renderCalculation184;
+const renderCalculation180=renderCalculation184;
+const openPropertySettlementBase180=openPropertySettlement150;
+openPropertySettlement150=async function(id){await openPropertySettlementBase180(id);let host=$('#settlementInvoices150');if(!host)return;let tools=document.createElement('section');tools.className='calc-tools180';tools.innerHTML='<button type="button" data-calculate180>Vypočítat náhled vyúčtování</button><small>Výpočet nic neuzavírá a nemění zdrojové faktury.</small><div id="settlementCalculation180"></div>';host.appendChild(tools);let saved=await setting('calculation180:'+id);if(saved)renderCalculation180(saved)};
+document.addEventListener('click',e=>{let b=e.target.closest('[data-calculate180]');if(b){e.preventDefault();calculateSettlement180()}},true);
 
-/* v1.8.7: jednotné nastavení služeb pouze v Servisu */
+/* v1.8.1 */
+document.addEventListener('change',async e=>{let x=e.target.closest('[data-service-toggle181]');if(!x)return;let row=await get('propertyServices',x.dataset.serviceId181);if(!row)return;row[x.dataset.serviceToggle181]=x.checked;row.updatedAt=new Date().toISOString();if(x.dataset.serviceToggle181==='active'&&!x.checked){row.defaultIncluded=false;let card=x.closest('.service-card181');let q=card?.querySelector('[data-service-toggle181=defaultIncluded]');if(q)q.checked=false}await put('propertyServices',row);let card=x.closest('.service-card181'),p=card?.querySelector('p'),s=card?.querySelector('small');if(p)p.textContent=p.textContent.replace(/ • (Aktivní|Neaktivní)$/,' • '+(row.active?'Aktivní':'Neaktivní'));if(s)s.textContent='Výchozí zahrnutí: '+(row.defaultIncluded?'Ano':'Ne');toast('Nastavení služby bylo uloženo')});
+
+/* v1.8.2 */
+document.addEventListener('DOMContentLoaded',async()=>{let h=[...document.querySelectorAll('.tile-section-head')].find(x=>x.querySelector('h2')?.textContent.includes('Nejbližší termíny'));if(!h)return;h.classList.add('collapsible182');let b=document.createElement('button');b.type='button';b.className='collapse182';let collapsed=await setting('upcomingCollapsed182')===true,box=$('#upcoming'),sync=()=>{box.hidden=collapsed;b.textContent=collapsed?'Rozbalit':'Sbalit';b.setAttribute('aria-expanded',String(!collapsed))};b.onclick=async()=>{collapsed=!collapsed;await setting('upcomingCollapsed182',collapsed);sync()};h.appendChild(b);sync()});
+
+/* v1.8.7 & v1.8.8: jednotné nastavení služeb pouze v Servisu */
 ensureRules155=async function(){};
 async function migrateRules187(){if(await setting('rulesUnified187'))return;let rules=await allocationRulesAll156(),services=await all('propertyServices'),changed=false;for(const r of rules){let s=services.find(x=>Number(x.propertyId)===Number(r.propertyId)&&x.serviceType===r.serviceType);if(s&&typeof s.active==='boolean'&&r.active!==s.active){r.active=s.active;changed=true}}if(changed)await setting('allocationRules156',rules);await setting('rulesUnified187',true)}
 function activeRules187(propertyId){return allocationRulesAll156().then(rows=>{let now=today();return rows.filter(r=>Number(r.propertyId)===Number(propertyId)&&r.active===true&&r.validFrom<=now&&(!r.validTo||r.validTo>=now)).sort((a,b)=>ruleServiceName155(a.serviceType).localeCompare(ruleServiceName155(b.serviceType),'cs'))})}
@@ -215,7 +1531,6 @@ renderPropertyServices150=async function(){let box=$('#propertyServices150');if(
 renderLeaseServices150=async function(){let box=$('#leaseServices150');if(!box)return;let lease=await get('leases',S.l),rows=await activeRules187(lease.propertyId);box.innerHTML=`<details class="lease-section"><summary>Služby zahrnované do vyúčtování</summary><p class="service-note187">Informativní přehled. Metoda a období se spravují v Servisu.</p><div class="feature-list150">${rows.map(ruleCard187).join('')||'<div class="item">Pro tuto nemovitost nejsou nastaveny žádné aktivní služby.</div>'}</div></details>`};
 document.addEventListener('DOMContentLoaded',()=>{let wait=setInterval(async()=>{if(!db)return;clearInterval(wait);await migrateRules187()},25)});
 
-/* v1.8.8: rychle zapnuti sluzby v Servisu */
 async function rulesHtml188(){
  let ps=await all('properties'),rs=await allocationRulesAll156(),saved=await allocationRuleOrder173(),rank=new Map(saved.map((id,i)=>[Number(id),i]));
  ps.sort((a,b)=>(rank.get(Number(a.id))??9999)-(rank.get(Number(b.id))??9999)||String(a.name).localeCompare(String(b.name),'cs'));
@@ -224,42 +1539,3 @@ async function rulesHtml188(){
 }
 rulesHtml155=rulesHtml188;
 document.addEventListener('change',async e=>{let input=e.target.closest('[data-rule-active188]');if(!input)return;e.stopImmediatePropagation();let rule=await allocationRuleGet156(input.dataset.ruleActive188);if(!rule)return;rule.active=input.checked;rule.updatedAt=new Date().toISOString();await allocationRulePut156(rule);let card=input.closest('.rule-card188'),state=card?.querySelector('[data-rule-state188]');card?.classList.toggle('inactive188',!rule.active);if(state)state.textContent=rule.active?'Aktivní':'Neaktivní';toast(rule.active?'Služba byla aktivována':'Služba byla deaktivována')},true);
-
-
-/* v1.8.11: bezpecne rozpoznani cisla faktury */
-layoutItems183=function(text){return String(text||'').split('\n').filter(x=>x.startsWith('@@')).map(x=>{let m=x.match(/^@@P(\d+),(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)@@(.*)$/);if(m)return{page:+m[1],x:+m[2],y:+m[3],s:m[4].trim()};m=x.match(/^@@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)@@(.*)$/);return m?{page:1,x:+m[1],y:+m[2],s:m[3].trim()}:null}).filter(Boolean)};
-function date1811(v){return normDate160(String(v||'').replace(/\s*([.\/-])\s*/g,'$1'))}
-function invoiceNo1811(v){v=String(v||'').trim().replace(/^[\s:;,.]+|[\s:;,.]+$/g,'');if(!/^[A-Z0-9][A-Z0-9\/-]{4,}$/i.test(v))return'';if(!/\d/.test(v))return'';if(/^(?:VARIABIL(?:N[IÍ])?|SYMBOL|DATUM|SPLATNOST|OBDOB[IÍ]|FAKTURA|DOKLAD|VYSTAVEN[IÍ]|ODB[EĚ]RATEL|DODAVATEL)$/i.test(v))return'';return v}
-function pageOne1811(text){return firstPage171(cleanRaw183(text)).replace(/\u00a0/g,' ')}
-function invoiceFromText1811(page){let t=String(page||'').replace(/[ \t]+/g,' '),patterns=[
- /(?:VYÚČTOVÁNÍ|FAKTURA)[^\n]{0,100}?\bč\.?\s*([A-Z0-9][A-Z0-9\/-]{4,})/i,
- /(?:Č[IÍ]SLO\s+FAKTURY|EVIDENČN[IÍ]\s+Č[IÍ]SLO\s+(?:DAŇOV[EÉ]HO\s+)?DOKLADU|Č[IÍ]SLO\s+(?:DAŇOV[EÉ]HO\s+)?DOKLADU)\s*(?:-\s*FAKTURA)?\s*[:\-]?\s*([A-Z0-9][A-Z0-9\/-]{4,})/i,
- /EVIDENČN[IÍ]\s+Č[IÍ]SLO\s+(?:DAŇOV[EÉ]HO\s+)?DOKLADU[\s\S]{0,180}?\b(\d{6,})\b/i,
- /(?:INVOICE\s+(?:NUMBER|NO\.?))\s*[:\-]?\s*([A-Z0-9][A-Z0-9\/-]{4,})/i
- ];for(const p of patterns){let m=t.match(p),v=invoiceNo1811(m?.[1]);if(v)return v}return''}
-function positioned1811(items,labelRe,valueRe,validate){for(const l of items.filter(i=>(i.page||1)===1&&labelRe.test(i.s))){let q=items.filter(i=>i!==l&&(i.page||1)===1&&Math.abs(i.x-l.x)<=120&&l.y-i.y>=3&&l.y-i.y<=70).sort((a,b)=>Math.abs(a.x-l.x)-Math.abs(b.x-l.x)||Math.abs((l.y-22)-a.y)-Math.abs((l.y-22)-b.y));for(const x of q){let m=x.s.match(valueRe),v=m&&validate(m[1]||m[0]);if(v)return v}}return''}
-function due1811(page,items){let v=positioned1811(items,/^DATUM SPLATNOSTI$/i,/(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/,date1811);if(v)return v;let m=String(page).match(/(?:DATUM\s+SPLATNOSTI|SPLATNOST)\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);if(m)return date1811(m[1]);let rows=String(page).split(/\n+/);for(let i=0;i<rows.length-1;i++)if(/DATUM\s+VYSTAVEN[IÍ]/i.test(rows[i])&&/DATUM\s+SPLATNOSTI/i.test(rows[i])){let ds=rows.slice(i+1,i+3).join(' ').match(/\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}/g)||[];if(ds.length>1)return date1811(ds[1])}return''}
-const parserBase1811=genericInvoice170;
-genericInvoice170=function(text,name){let d=parserBase1811(text,name),page=pageOne1811(text),items=layoutItems183(text),c=d._confidence||{};
- let no=positioned1811(items,/^(?:Č[IÍ]SLO FAKTURY|EVIDENČN[IÍ] Č[IÍ]SLO (?:DAŇOV[EÉ]HO )?DOKLADU)$/i,/([A-Z0-9][A-Z0-9\/-]{4,})/i,invoiceNo1811)||invoiceFromText1811(page);if(no){d.invoiceNumber=no;c.invoiceNumber={value:no,score:98,reason:'Číslo obsahuje číslici a bylo nalezeno u jednoznačného označení faktury nebo dokladu na první straně.'}}else{d.invoiceNumber='';delete c.invoiceNumber}
- let due=due1811(page,items);if(due){d.dueDate=due;c.dueDate={value:due,score:98,reason:'Datum je přiřazeno k popisku splatnosti aktuálního dokladu na první straně.'}}else{d.dueDate='';delete c.dueDate}
- if(d.supplierAdvances==null)d.supplierAdvances='';if(d.supplierBalance==null)d.supplierBalance='';d._confidence=c;return d};
-
-
-/* v1.8.12: vyber cisla faktury z rozpoznaneho textu */
-let invoiceText1812='',invoiceData1812=null,invoiceForm1812=null;
-function knownInvoice1812(text,name,data){let t=String(text||'').replace(/\u00a0/g,' ').replace(/[ \t]+/g,' '),n=String(name||''),supplier=String(data?.supplier||'');
- let innogy=/innogy/i.test(supplier+' '+t+' '+n),scvk=/Severočeské\s+vodovody|SCVK/i.test(supplier+' '+t+' '+n),m=null;
- if(innogy){m=t.match(/VYÚČTOVÁNÍ\s+DODÁVKY\s+PLYNU[\s\S]{0,80}?\bč\.?\s*(\d{6,})/i)||n.match(/(?:číslo|cislo)[ _-]*(\d{6,})/i);if(m)return{value:m[1],reason:'Číslo bylo nalezeno v záhlaví vyúčtování innogy.'}}
- if(scvk){m=t.match(/Evidenční\s+číslo\s+daňového\s+dokladu[\s\S]{0,220}?\b(\d{8,})\b/i)||n.match(/VS[_ -]*(\d{6,})/i);if(m)return{value:m[1],reason:'Číslo bylo nalezeno v bloku evidenčního čísla daňového dokladu Severočeských vodovodů.'}}
- return null}
-function candidates1812(text,name,data){let clean=cleanRaw183(String(text||'')),out=[],seen=new Set(),add=(v,why,preferred=false)=>{v=invoiceNo1811(v);if(!v||seen.has(v))return;seen.add(v);out.push({value:v,why,preferred})};let known=knownInvoice1812(clean,name,data);if(known)add(known.value,known.reason,true);
- for(const row of clean.split(/\n+/)){let line=row.trim(),near=/fakt|doklad|vyúčtov|invoice/i.test(line),matches=line.match(/[A-Z0-9][A-Z0-9\/-]{4,}/ig)||[];for(const v of matches){if(/^\d{1,2}[\/-]\d{1,2}[\/-]\d{4}$/.test(v)||/^CZ\d+/i.test(v))continue;add(v,near?'Nalezeno u textu souvisejícího s fakturou.':'Další číselný údaj z dokumentu.',near)}}
- return out.sort((a,b)=>Number(b.preferred)-Number(a.preferred)||a.value.localeCompare(b.value,'cs'))}
-function ensurePicker1812(){let d=document.getElementById('invoicePicker1812');if(d)return d;d=document.createElement('dialog');d.id='invoicePicker1812';d.className='invoice-picker1812';d.innerHTML='<div class="top"><h2>Vybrat z rozpoznaného textu</h2><span></span><button type="button" data-picker-close1812>×</button></div><p>Vyberte správné číslo faktury. Hodnota bude označena jako ručně vybraná.</p><div id="invoiceCandidates1812" class="candidate-list1812"></div><div class="top actions"><span></span><button type="button" data-picker-close1812>Zrušit</button></div>';document.body.appendChild(d);d.addEventListener('click',e=>{let b=e.target.closest('[data-picker-close1812]');if(b)d.close()});return d}
-function openPicker1812(){let d=ensurePicker1812(),list=d.querySelector('#invoiceCandidates1812'),rows=candidates1812(invoiceText1812,invoiceData1812?.fileName,invoiceData1812);list.innerHTML=rows.map(x=>`<button type="button" class="candidate1812 ${x.preferred?'preferred1812':''}" data-candidate1812="${E(x.value)}"><b>${E(x.value)}</b><small>${E(x.why)}</small></button>`).join('')||'<div class="item">V rozpoznaném textu nebyl nalezen vhodný kandidát. Číslo lze zapsat ručně do pole.</div>';d.showModal()}
-document.addEventListener('click',e=>{let b=e.target.closest('[data-pick-invoice1812]');if(b){e.preventDefault();openPicker1812();return}let c=e.target.closest('[data-candidate1812]');if(c&&invoiceForm1812){let v=c.dataset.candidate1812,el=invoiceForm1812.elements.invoiceNumber;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));invoiceData1812=invoiceData1812||{_confidence:{}};invoiceData1812._confidence=invoiceData1812._confidence||{};invoiceData1812.invoiceNumber=v;invoiceData1812._confidence.invoiceNumber={value:v,score:70,manual:true,reason:'Hodnotu ručně vybral uživatel z rozpoznaného textu.'};showConfidence170(invoiceForm1812,invoiceData1812);ensurePicker1812().close();toast('Číslo faktury bylo ručně vybráno')}},true);
-const stateBase1812=state170;state170=function(x){if(x?.manual)return{cls:'manual1812',label:'Ručně vybráno'};return stateBase1812(x)};
-const parserBase1812=genericInvoice170;genericInvoice170=function(text,name){let d=parserBase1812(text,name),known=knownInvoice1812(cleanRaw183(text),name,d),c=d._confidence||{};if(known){d.invoiceNumber=known.value;c.invoiceNumber={value:known.value,score:99,reason:known.reason}}d._confidence=c;return d};
-const applyBase1812=applyInvoice160;applyInvoice160=function(form,d,text){invoiceText1812=String(text||'');invoiceData1812=d;invoiceForm1812=form;applyBase1812(form,d,text)};
-const editInvoiceBase1812=editInvoice150;editInvoice150=async function(type,id){let result=await editInvoiceBase1812(type,id);requestAnimationFrame(()=>{let f=$('#featureForm150'),field=f?.elements?.invoiceNumber?.closest('.field');if(field&&!field.querySelector('[data-pick-invoice1812]')){let b=document.createElement('button');b.type='button';b.className='pick-invoice1812';b.dataset.pickInvoice1812='1';b.textContent='Vybrat z rozpoznaného textu';field.appendChild(b)}invoiceForm1812=f});return result};

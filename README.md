@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.8.12
+###### Správa nemovitostí 1.9.0
 
-Výběr čísla faktury z rozpoznaného textu a odladění nejčastějších dodavatelů.
+Refaktoring vytěžování faktur, univerzální výběr hodnot pro všechna pole, náhled PDF/fotek a uložení přílohy do databáze.
