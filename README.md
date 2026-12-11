@@ -1,3 +1,3 @@
-#### Správa nemovitostí 1.8.8
+##### Správa nemovitostí 1.8.9
 
-Rychlý checkbox Aktivní v Servisu a zachované tlačítko Upravit pro ostatní parametry služby.
+Obecné vytěžování čísla faktury a oddělení údajů podle stran dokumentu.
