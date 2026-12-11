@@ -1,3 +1,3 @@
-###### Správa nemovitostí 1.9.0
+####### Správa nemovitostí 1.9.1
 
-Refaktoring vytěžování faktur, univerzální výběr hodnot pro všechna pole, náhled PDF/fotek a uložení přílohy do databáze.
+Přehlednější rozložení formuláře faktury bez změny vytěžování.

@@ -201,3 +201,9 @@ body.dark .picker-quick190 button{background:#153f29;color:#a8e7bf;border-color:
 .raw-line-btn190{text-align:left;padding:8px 10px;border-radius:9px;background:var(--bg);color:var(--t);border:1px solid var(--l);font-size:12px;font-weight:500}
 .raw-line-btn190:hover{border-color:var(--b);background:var(--b2)}
 .attachment-badge190{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:3px 8px;border-radius:999px;background:#29466f;color:#cfe3ff;font-size:11px;font-weight:700}
+
+/* v1.9.1: logicke rozlozeni formulare faktury */
+.invoice-form-pane190 > .full174{grid-column:1/-1}
+.invoice-form-pane190 > .field{min-width:0}
+.invoice-form-pane190 > .checkbox-row175{grid-column:1/-1}
+@media(max-width:620px){.invoice-form-pane190{grid-template-columns:repeat(2,minmax(0,1fr))!important}.invoice-form-pane190 > .full174{grid-column:1/-1!important}}
