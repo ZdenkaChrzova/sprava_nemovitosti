@@ -213,3 +213,20 @@ body.dark .picker-quick190 button{background:#153f29;color:#a8e7bf;border-color:
 .invoice-form-pane190 > .full174{grid-column:1/-1!important}
 .invoice-form-pane190 > .field:not(.full174){grid-column:auto}
 .invoice-form-pane190 > .checkbox-row175{grid-column:1/-1!important}
+
+/* v1.9.3: prepinace sluzeb najmu a mobilni vyuctovani */
+.lease-service193{cursor:pointer}.lease-service193 span{min-width:0}.lease-service193 small{white-space:normal}
+#settlementInvoices150,#settlementInvoices150 *{min-width:0}
+#settlementInvoices150 .feature-card150{max-width:100%;overflow:hidden}
+#settlementInvoices150 .feature-card150>div{min-width:0;max-width:100%;overflow:hidden}
+#settlementInvoices150 .feature-card150 p,#settlementInvoices150 .feature-card150 small{overflow-wrap:anywhere;word-break:break-word}
+#settlementInvoices150 .attachment-badge190{display:flex;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:620px){
+ #settlementDetail150{width:calc(100vw - 12px);max-width:calc(100vw - 12px)}
+ #settlementInvoices150{padding:10px 12px;overflow-x:hidden}
+ #settlementInvoices150 .feature-card150{width:100%;padding:12px}
+ #settlementDetail150>.actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+ #settlementDetail150>.actions>span{display:none}
+ #settlementDetail150>.actions button{width:100%;min-width:0;margin:0;padding:10px 7px;font-size:12px}
+ #settlementDetail150>.actions [data-settlement150-close]{grid-column:1/-1}
+}

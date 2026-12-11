@@ -1,7 +1,7 @@
-# Historie verzí
+## Historie verzí
 
-## 1.8.0
-- Výpočtové jádro vyúčtování.
-- Krácení faktur podle překryvu období.
-- Rozdělení podle osobodnů, plochy a dnů, jednotek nebo spotřeby.
-- Kontrolní protokol a podrobný náhled.
+### 1.9.3
+- Přepínače aktivních služeb pro každý nájemní vztah.
+- Výpočet respektuje vypnutou službu a výchozí zahrnutí nemovitosti.
+- Mobilní dialog vyúčtování zůstává v šířce obrazovky.
+- Dlouhé názvy dodavatelů a příloh se bezpečně zalamují nebo zkrátí.
