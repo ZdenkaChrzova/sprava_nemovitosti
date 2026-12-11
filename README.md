@@ -1,3 +1,3 @@
-##### Správa nemovitostí 1.8.11
+###### Správa nemovitostí 1.8.12
 
-Bezpečné rozpoznání čísla faktury bez falešných textových hodnot.
+Výběr čísla faktury z rozpoznaného textu a odladění nejčastějších dodavatelů.
