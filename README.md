@@ -42,3 +42,5 @@ Vylepšený profesionální vzhled exportovaného PDF.
 
 
 Verze 1.11.11: historické služby a kontrast termínů.
+
+Verze 1.11.13: oprava checkboxů u nájmů.

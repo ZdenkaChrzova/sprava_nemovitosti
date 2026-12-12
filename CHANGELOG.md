@@ -1,3 +1,7 @@
+## v1.11.13
+- Stabilní checkboxy služeb a nezávislé roční nastavení.
+- Uložení bez okamžitého překreslení a změny vzhledu.
+
 ## v1.11.12
 - Oprava checkboxů zahrnutí služeb v nájmu: přesné roční nastavení má přednost před starším záznamem.
 - Ošetření chyby ukládání.
