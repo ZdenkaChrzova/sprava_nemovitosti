@@ -1,4 +1,4 @@
-####### Správa nemovitostí 1.11.1
+####### Správa nemovitostí 1.11.2
 
 Rozpis služeb v detailu nájemního vyúčtování.
 
@@ -21,3 +21,5 @@ Mobilní rozložení tlačítka výpočtu a přehledné třířádkové informac
 Export termínů do kalendáře: jednotlivě nebo hromadně jako soubor .ics. Bez automatické synchronizace.
 
 Výchozí upozornění kalendáře: 1 den předem.
+
+Interval Nejbližších termínů 0–90 dní, výchozí 30 dní.

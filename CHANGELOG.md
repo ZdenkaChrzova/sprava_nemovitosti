@@ -1,3 +1,8 @@
+### 1.11.2
+- Nastavitelný interval 0–90 dní pro Nejbližší termíny, výchozí 30 dní.
+- Na úvodu jen plánované termíny v intervalu, nejvýše pět.
+- Kompletní seznam a export .ics beze změny. IndexedDB 7.
+
 ### 1.11.1
 - Výchozí upozornění exportovaných termínů nastaveno na 1 den předem.
 - Bez změn dat, výpočtů a IndexedDB 7.

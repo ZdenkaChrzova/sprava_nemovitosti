@@ -313,3 +313,8 @@ body.dark .settlement-stale105.settlement-stale-critical106{background:#4b2020;c
 #deadlineList .deadline-item>div{min-width:0;flex:1 1 auto}
 #deadlineList .deadline-calendar1110{flex:0 0 auto;min-height:42px;white-space:normal}
 @media(max-width:430px){#deadlineList .deadline-item{flex-wrap:wrap}#deadlineList .deadline-calendar1110{width:100%}}
+
+/* v1.11.2: overview horizon */
+.deadline-range1112{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0;padding:12px;border:1px solid var(--l);border-radius:12px;background:var(--c);color:var(--t)}
+.deadline-range1112 label{flex:1 1 210px;font-weight:600}.deadline-range1112 input{width:90px;min-height:42px;max-width:100%;box-sizing:border-box}
+.deadline-range1112 small{flex:1 1 100%;line-height:1.4}
