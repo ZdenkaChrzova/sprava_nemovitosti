@@ -1,4 +1,4 @@
-####### Správa nemovitostí 1.11.6
+####### Správa nemovitostí 1.11.7
 
 Rozpis služeb v detailu nájemního vyúčtování.
 
@@ -31,3 +31,5 @@ Interval potvrdit tlačítkem Uložit interval; po uložení se ověří hodnota
 Historie verzí v rozbalovací sekci; interval zobrazuje uloženou hodnotu; sbalení nejbližších termínů.
 
 Kompaktní sbalená sekce Nejbližší termíny.
+
+V detailu nájmu u uloženého vyúčtování použij PDF vyúčtování; v otevřeném dokumentu Tisk / Uložit jako PDF.

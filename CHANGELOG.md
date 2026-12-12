@@ -1,3 +1,8 @@
+### 1.11.7
+- Tisková sestava vyúčtování služeb pro jednotlivý nájem z uložených dat.
+- Rozpis služeb, přijaté zálohy, náklady a přeplatek/nedoplatek bez přepočtu.
+- Export přes systémový tisk / Uložit jako PDF, žádné změny databáze ani výpočtů.
+
 ### 1.11.6
 - Kompaktní záhlaví sbalených Nejbližších termínů, bez rezervované výšky seznamu.
 - Zachováno ukládání stavu, data a IndexedDB 7.
