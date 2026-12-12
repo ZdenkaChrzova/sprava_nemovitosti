@@ -279,3 +279,13 @@ body.dark .settlement-stale105{background:#40321b;color:#ffe2a6;border-color:#b9
 /* v1.10.6: critical mismatch distinct from review-only notice */
 .settlement-stale105.settlement-stale-critical106{background:#ffe5e5;color:#812222;border-color:#cc6868}
 body.dark .settlement-stale105.settlement-stale-critical106{background:#4b2020;color:#ffd0d0;border-color:#b96565}
+
+/* v1.10.7: visually separate entire lease termination from tenant management */
+.lease-end-actions107{display:flex;justify-content:flex-end;margin:12px 0 16px;gap:12px}
+.lease-end-actions107 button{min-height:42px}
+#tenantsSection107{margin:12px 0 14px}
+#tenantsSection107>.tenants-toolbar107{display:flex;justify-content:flex-end;padding:10px 14px 0}
+#tenantsSection107 #tenantList{padding:10px 14px 0}
+#tenantsSection107 .tenants-add107{display:flex;justify-content:flex-start;padding:20px 14px 16px}
+#tenantsSection107 .tenants-add107 button{min-height:42px}
+@media(max-width:420px){.lease-end-actions107 button{max-width:100%}#tenantsSection107 #tenantList{padding-left:10px;padding-right:10px}}

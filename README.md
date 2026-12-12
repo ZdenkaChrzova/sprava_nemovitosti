@@ -1,4 +1,4 @@
-####### Správa nemovitostí 1.10.6
+####### Správa nemovitostí 1.10.7
 
 Rozpis služeb v detailu nájemního vyúčtování.
 
@@ -11,3 +11,5 @@ Hromadné operace s vybranými měsíčními předpisy jednoho nájmu; IndexedDB
 Kontrola změn zaplacených záloh a mobilní posouvání vyúčtování. IndexedDB 7.
 
 Kontrola změn předpisů a zaplacených záloh; dostupné tlačítko výpočtu i bez uloženého výsledku.
+
+Vizuální úpravy sekcí a oddělení ukončení celého nájmu od nájemníků. IndexedDB 7.

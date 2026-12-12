@@ -1,3 +1,10 @@
+### 1.10.7
+- Vyúčtování služeb nemovitosti je při otevření sbalené.
+- Služby zahrnované do vyúčtování a osoby rozhodné pro rozúčtování jsou při otevření sbalené.
+- Nájemníci v samostatné výchozí sbalené sekci, přidání nájemníka uvnitř.
+- Ukončit celý nájem přesunuto pod kartu nájmu, upřesněno potvrzení.
+- Beze změny dat, vazeb, výpočtů a IndexedDB 7.
+
 ### 1.10.6
 - Tlačítko výpočtu dostupné i bez uloženého výsledku.
 - Rozlišení změn předepsaných a skutečně zaplacených záloh.
