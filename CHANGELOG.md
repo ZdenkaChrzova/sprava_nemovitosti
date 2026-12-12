@@ -1,3 +1,8 @@
+## v1.11.19
+- Období, stav a datum vytvoření přímo na kartě vyúčtování.
+- Větší a výraznější navigační tlačítka.
+- Výpočty a databáze beze změn.
+
 ## v1.11.18
 - Odstranění duplicitních souhrnů nájemních vyúčtování při opakovaném vytvoření.
 - Automatický posun na aktuální výsledek.
