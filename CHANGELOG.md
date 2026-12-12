@@ -1,3 +1,7 @@
+### 1.11.8
+- Oprava prázdného tiskového náhledu Safari: samostatný HTML dokument z Blob URL.
+- Žádné změny výpočtů, dat ani IndexedDB 7.
+
 ### 1.11.7
 - Tisková sestava vyúčtování služeb pro jednotlivý nájem z uložených dat.
 - Rozpis služeb, přijaté zálohy, náklady a přeplatek/nedoplatek bez přepočtu.
