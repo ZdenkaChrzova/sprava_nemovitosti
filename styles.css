@@ -275,3 +275,7 @@ body.dark .lease-breakdown-warning1102{background:#40321b;color:#ffe2a6;border-c
 .settlement-stale105{margin:12px 0;padding:13px 15px;border-radius:11px;background:#fff1d6;color:#714600;border:1px solid #c99432;overflow-wrap:anywhere}
 .settlement-stale105[hidden]{display:none!important}.settlement-stale105 p{margin:8px 0}.settlement-stale105 ul{margin:8px 0 0;padding-left:22px}
 body.dark .settlement-stale105{background:#40321b;color:#ffe2a6;border-color:#b99145}
+
+/* v1.10.6: critical mismatch distinct from review-only notice */
+.settlement-stale105.settlement-stale-critical106{background:#ffe5e5;color:#812222;border-color:#cc6868}
+body.dark .settlement-stale105.settlement-stale-critical106{background:#4b2020;color:#ffd0d0;border-color:#b96565}

@@ -1,3 +1,9 @@
+### 1.10.6
+- Tlačítko výpočtu dostupné i bez uloženého výsledku.
+- Rozlišení změn předepsaných a skutečně zaplacených záloh.
+- Upozornění přetrvá restart a mizí po aktualizaci nájemního vyúčtování.
+- IndexedDB verze 7, výpočtové jádro beze změn.
+
 ### 1.10.5
 - Upozornění při nesouladu zaplacených záloh s uloženým vyúčtováním nájmu.
 - Kontrola funguje i po restartu, bez změn databázového schématu.
