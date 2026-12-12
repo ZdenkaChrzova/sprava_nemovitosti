@@ -346,3 +346,29 @@ body:not(.dark) #overview .tile-section-head:has(#toggleUpcoming182) h2{color:#f
 #leaseServices150 input[type="checkbox"][data-lease-year11111]{appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:#1376da!important;color-scheme:light!important;opacity:1!important;filter:none!important;cursor:pointer;}#leaseServices150 input[type="checkbox"][data-lease-year11111]:disabled{opacity:.65!important;}
 
 #leaseServices150 input[data-lease-year11111][type=checkbox]{accent-color:#1676ef!important;color-scheme:light!important;appearance:auto!important;-webkit-appearance:checkbox!important;}
+
+/* v1.11.15: own checkbox drawing, independent of native browser accent/theme */
+#leaseServices150 input[type="checkbox"][data-lease-year11111]{
+  -webkit-appearance:none!important;appearance:none!important;
+  box-sizing:border-box!important;display:inline-grid!important;place-content:center!important;
+  flex:0 0 24px!important;width:24px!important;height:24px!important;
+  min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;
+  margin:0!important;padding:0!important;border:2px solid #78a8e9!important;
+  border-radius:6px!important;background:#f8fbff!important;
+  box-shadow:none!important;filter:none!important;opacity:1!important;
+  cursor:pointer!important;vertical-align:middle!important;
+}
+#leaseServices150 input[type="checkbox"][data-lease-year11111]:checked{
+  background:#0b5fc6!important;border-color:#0b5fc6!important;
+}
+#leaseServices150 input[type="checkbox"][data-lease-year11111]::before{
+  content:"";display:block;width:6px;height:11px;border:solid #fff;
+  border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg) scale(0);
+}
+#leaseServices150 input[type="checkbox"][data-lease-year11111]:checked::before{
+  transform:translateY(-1px) rotate(45deg) scale(1);
+}
+#leaseServices150 input[type="checkbox"][data-lease-year11111]:focus-visible{
+  outline:3px solid #7cb5ff!important;outline-offset:3px!important;
+}
+#leaseServices150 input[type="checkbox"][data-lease-year11111]:disabled{opacity:.7!important;cursor:wait!important;}
