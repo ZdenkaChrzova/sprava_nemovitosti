@@ -1,1 +1,1 @@
-v1.11.15: Oprava vzhledu checkboxů služeb. Ostatní soubory ponechte z v1.11.14.
+Aktualizace v1.11.16 z v1.11.15: přepište čtyři aktualizované soubory. Ostatní soubory aplikace v GitHubu zachovejte.
