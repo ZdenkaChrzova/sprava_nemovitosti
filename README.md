@@ -1,1 +1,3 @@
 Aktualizace v1.11.16 z v1.11.15: přepište čtyři aktualizované soubory. Ostatní soubory aplikace v GitHubu zachovejte.
+
+Verze 1.11.17: rozdělení služeb podle období nájmů a zobrazení dílčích částek. Před aktualizací exportujte zálohu JSON.

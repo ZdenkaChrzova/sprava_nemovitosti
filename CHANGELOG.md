@@ -1,3 +1,4 @@
-## v1.11.16
-- Řazení vyúčtování nájmů podle názvů jednotek, česky a přirozeně pro čísla.
-- Beze změn výpočtů, nastavení služeb a databáze.
+## v1.11.17
+- Oprava duplicitního přenosu nákladů při dvou nájmech jedné jednotky.
+- Částky u jednotlivých období rozúčtování.
+- Zachování databázového schématu.
