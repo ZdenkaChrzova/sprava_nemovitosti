@@ -1,4 +1,4 @@
-####### Správa nemovitostí 1.10.4
+####### Správa nemovitostí 1.10.5
 
 Rozpis služeb v detailu nájemního vyúčtování.
 
@@ -7,3 +7,5 @@ Oprava zobrazení uložených položek služeb v detailu vyúčtování nájmu. 
 Opraveno přiřazení do konstanty a načítání nastavení před inicializací IndexedDB.
 
 Hromadné operace s vybranými měsíčními předpisy jednoho nájmu; IndexedDB 7.
+
+Kontrola změn zaplacených záloh a mobilní posouvání vyúčtování. IndexedDB 7.

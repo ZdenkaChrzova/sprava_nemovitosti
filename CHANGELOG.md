@@ -1,3 +1,9 @@
+### 1.10.5
+- Upozornění při nesouladu zaplacených záloh s uloženým vyúčtováním nájmu.
+- Kontrola funguje i po restartu, bez změn databázového schématu.
+- Posuvný obsah okna vyúčtování nemovitosti na mobilu.
+- Výpočty, faktury, uložená vyúčtování a hromadné operace beze změn.
+
 ### 1.10.4
 - Výběr jednotlivých předpisů v rámci jednoho nájmu.
 - Hromadná úprava nájemného, záloh a splatnosti.

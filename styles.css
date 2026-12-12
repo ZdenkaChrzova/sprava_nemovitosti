@@ -262,3 +262,16 @@ body.dark .lease-breakdown-warning1102{background:#40321b;color:#ffe2a6;border-c
 #bulkForm104 label{display:block;font-weight:600}#bulkForm104 label input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 #bulkPayFields104{display:grid;gap:14px}#bulkForm104 .actions{flex-wrap:wrap}
 @media(max-width:430px){.bulk-actions104 button{flex:1 1 145px}.payment-row.bulk-selecting104{padding-left:48px}}
+
+/* v1.10.5: scrollable property settlement on iOS, safe-area aware */
+#settlementDetail150{box-sizing:border-box!important;display:none;flex-direction:column;overflow:hidden!important;max-height:calc(100dvh - 24px)!important;height:min(860px,calc(100dvh - 24px));min-height:0;max-width:calc(100vw - 16px);overscroll-behavior:contain}
+#settlementDetail150[open]{display:flex!important}
+#settlementDetail150>.top:first-child{flex:0 0 auto;position:relative!important;top:auto!important}
+#settlementInvoices150{flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box;width:100%}
+#settlementDetail150>.actions{flex:0 0 auto;position:relative!important;bottom:auto!important;max-height:34dvh;overflow-y:auto;box-sizing:border-box}
+#settlementDetail150 .attachment-badge190{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#settlementDetail150 .feature-card150,#settlementDetail150 .feature-card150 *{min-width:0}
+@media(max-width:620px){#settlementDetail150{width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px)!important}#settlementDetail150>.actions{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}}
+.settlement-stale105{margin:12px 0;padding:13px 15px;border-radius:11px;background:#fff1d6;color:#714600;border:1px solid #c99432;overflow-wrap:anywhere}
+.settlement-stale105[hidden]{display:none!important}.settlement-stale105 p{margin:8px 0}.settlement-stale105 ul{margin:8px 0 0;padding-left:22px}
+body.dark .settlement-stale105{background:#40321b;color:#ffe2a6;border-color:#b99145}
