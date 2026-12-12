@@ -1,4 +1,4 @@
-####### Správa nemovitostí 1.11.9
+####### Správa nemovitostí 1.11.10
 
 Rozpis služeb v detailu nájemního vyúčtování.
 
@@ -37,3 +37,5 @@ V detailu nájmu u uloženého vyúčtování použij PDF vyúčtování; v otev
 Tiskový dokument je otevřen stabilní Blob URL navigací pro Safari.
 
 PDF vyúčtování se stahuje přímo; žádný tiskový dialog.
+
+Vylepšený profesionální vzhled exportovaného PDF.

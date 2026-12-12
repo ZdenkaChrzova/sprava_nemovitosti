@@ -1,3 +1,7 @@
+### 1.11.10
+- Profesionální grafické rozložení PDF vyúčtování, dvousloupcová identifikace, rozpis a výrazný souhrn.
+- Přímý export PDF a uložené výpočty beze změn.
+
 ### 1.11.9
 - Přímé generování a stažení PDF pomocí lokální knihovny pdf-lib.
 - Bez tiskového dialogu a bez změn výpočtů či databáze.
