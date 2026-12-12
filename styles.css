@@ -372,3 +372,6 @@ body:not(.dark) #overview .tile-section-head:has(#toggleUpcoming182) h2{color:#f
   outline:3px solid #7cb5ff!important;outline-offset:3px!important;
 }
 #leaseServices150 input[type="checkbox"][data-lease-year11111]:disabled{opacity:.7!important;cursor:wait!important;}
+
+/* v1.11.18: scroll target */
+.lease-summary110{scroll-margin-top:85px}
