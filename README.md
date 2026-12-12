@@ -1,4 +1,4 @@
-####### Správa nemovitostí 1.11.4
+####### Správa nemovitostí 1.11.5
 
 Rozpis služeb v detailu nájemního vyúčtování.
 
@@ -27,3 +27,5 @@ Interval Nejbližších termínů 0–90 dní, výchozí 30 dní.
 Ukládání intervalu ihned po zadání hodnoty, s potvrzením.
 
 Interval potvrdit tlačítkem Uložit interval; po uložení se ověří hodnota z databáze.
+
+Historie verzí v rozbalovací sekci; interval zobrazuje uloženou hodnotu; sbalení nejbližších termínů.

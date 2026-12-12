@@ -1,3 +1,9 @@
+### 1.11.5
+- Historie aplikace jako sbalovací sekce bez modrého tlačítka.
+- Pole intervalu načítá uloženou hodnotu bez matoucího výchozího čísla 30.
+- Oprava Sbalit/Rozbalit u Nejbližších termínů.
+- IndexedDB 7 a výpočty beze změn.
+
 ### 1.11.4
 - Uložení intervalu tlačítkem a kontrola hodnoty přečtené z IndexedDB.
 - Oprava filtrování plánovaných termínů a doplnění historie 1.11.3.
