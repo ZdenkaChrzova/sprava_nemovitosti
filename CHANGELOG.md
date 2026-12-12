@@ -1,3 +1,8 @@
+### 1.11.4
+- Uložení intervalu tlačítkem a kontrola hodnoty přečtené z IndexedDB.
+- Oprava filtrování plánovaných termínů a doplnění historie 1.11.3.
+- Bez změny schématu IndexedDB 7 a výpočtů.
+
 ### 1.11.3
 - Oprava okamžitého ukládání intervalu nejbližších termínů.
 - Potvrzení uložené hodnoty a čekání na zápis před zobrazením přehledu.
