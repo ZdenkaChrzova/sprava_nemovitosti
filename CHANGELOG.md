@@ -1,3 +1,7 @@
+### 1.11.9
+- Přímé generování a stažení PDF pomocí lokální knihovny pdf-lib.
+- Bez tiskového dialogu a bez změn výpočtů či databáze.
+
 ### 1.11.8
 - Oprava prázdného tiskového náhledu Safari: samostatný HTML dokument z Blob URL.
 - Žádné změny výpočtů, dat ani IndexedDB 7.
