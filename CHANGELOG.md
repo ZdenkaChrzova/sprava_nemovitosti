@@ -1,3 +1,7 @@
+## v1.11.12
+- Oprava checkboxů zahrnutí služeb v nájmu: přesné roční nastavení má přednost před starším záznamem.
+- Ošetření chyby ukládání.
+
 ## v1.11.11
 - Historická pravidla služeb podle roků v nemovitosti a nájmu.
 - Přepínač období pro zahrnutí služeb v nájmu.
