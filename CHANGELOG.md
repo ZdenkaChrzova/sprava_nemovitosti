@@ -1,3 +1,8 @@
+## v1.11.11
+- Historická pravidla služeb podle roků v nemovitosti a nájmu.
+- Přepínač období pro zahrnutí služeb v nájmu.
+- Kontrast nadpisu Nejbližší termíny ve světlém režimu.
+
 ### 1.11.10
 - Profesionální grafické rozložení PDF vyúčtování, dvousloupcová identifikace, rozpis a výrazný souhrn.
 - Přímý export PDF a uložené výpočty beze změn.

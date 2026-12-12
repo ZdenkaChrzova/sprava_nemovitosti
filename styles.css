@@ -337,3 +337,7 @@ body.dark .settlement-stale105.settlement-stale-critical106{background:#4b2020;c
 
 .pdf-export117{min-height:40px;background:#4d85dd;color:white;white-space:normal}
 .settlement-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* v1.11.11 */
+body:not(.dark) #overview .upcoming-collapsed116 h2,body:not(.dark) #overview .upcoming-collapsed116 .section-head h2{color:#fff!important}body:not(.dark) #overview .tile-section-head.upcoming-collapsed116{color:#fff!important}.service-year11111{margin:12px 0;padding:10px;border:1px solid #425f8c;border-radius:12px}.service-year11111 h3{color:#fff;margin:0 0 8px}.service-years11111{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.service-years11111 button{background:#29466f;color:#fff;border:1px solid #607ca5}.service-years11111 button.selected11111{background:#0b5fc6;border-color:#87b9ff}
+body:not(.dark) #overview .tile-section-head:has(#toggleUpcoming182) h2{color:#fff!important}

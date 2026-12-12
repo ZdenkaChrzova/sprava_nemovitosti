@@ -39,3 +39,6 @@ Tiskový dokument je otevřen stabilní Blob URL navigací pro Safari.
 PDF vyúčtování se stahuje přímo; žádný tiskový dialog.
 
 Vylepšený profesionální vzhled exportovaného PDF.
+
+
+Verze 1.11.11: historické služby a kontrast termínů.
