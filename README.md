@@ -1,4 +1,4 @@
-####### Správa nemovitostí 1.10.7
+####### Správa nemovitostí 1.10.8
 
 Rozpis služeb v detailu nájemního vyúčtování.
 
@@ -13,3 +13,5 @@ Kontrola změn zaplacených záloh a mobilní posouvání vyúčtování. Indexe
 Kontrola změn předpisů a zaplacených záloh; dostupné tlačítko výpočtu i bez uloženého výsledku.
 
 Vizuální úpravy sekcí a oddělení ukončení celého nájmu od nájemníků. IndexedDB 7.
+
+Služby zahrnované do vyúčtování se při otevření nájmu zobrazí sbalené.

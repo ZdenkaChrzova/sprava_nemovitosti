@@ -1,3 +1,7 @@
+### 1.10.8
+- Výchozí sbalení sekce Služby zahrnované do vyúčtování.
+- Bez změn výpočtů, databáze a vazeb.
+
 ### 1.10.7
 - Vyúčtování služeb nemovitosti je při otevření sbalené.
 - Služby zahrnované do vyúčtování a osoby rozhodné pro rozúčtování jsou při otevření sbalené.

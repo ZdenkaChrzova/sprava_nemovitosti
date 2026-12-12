@@ -289,3 +289,5 @@ body.dark .settlement-stale105.settlement-stale-critical106{background:#4b2020;c
 #tenantsSection107 .tenants-add107{display:flex;justify-content:flex-start;padding:20px 14px 16px}
 #tenantsSection107 .tenants-add107 button{min-height:42px}
 @media(max-width:420px){.lease-end-actions107 button{max-width:100%}#tenantsSection107 #tenantList{padding-left:10px;padding-right:10px}}
+
+/* v1.10.8: services accordion starts collapsed; existing styling unchanged. */
