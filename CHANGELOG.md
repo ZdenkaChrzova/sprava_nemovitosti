@@ -1,3 +1,8 @@
+### 1.10.9
+- Tlačítko Vypočítat vyúčtování má samostatný řádek a přizpůsobivou šířku.
+- Stav jednotky, parametry a hlavní nájemník jsou v oddělených řádcích.
+- Beze změn výpočtů, dat a IndexedDB 7.
+
 ### 1.10.8
 - Výchozí sbalení sekce Služby zahrnované do vyúčtování.
 - Bez změn výpočtů, databáze a vazeb.
