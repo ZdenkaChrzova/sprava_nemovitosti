@@ -1,3 +1,7 @@
+### 1.11.1
+- Výchozí upozornění exportovaných termínů nastaveno na 1 den předem.
+- Bez změn dat, výpočtů a IndexedDB 7.
+
 ### 1.11.0
 - Export jednotlivých i všech termínů do .ics.
 - Volitelné upozornění 1 nebo 7 dní předem.

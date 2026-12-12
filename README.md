@@ -1,4 +1,4 @@
-####### Správa nemovitostí 1.11.0
+####### Správa nemovitostí 1.11.1
 
 Rozpis služeb v detailu nájemního vyúčtování.
 
@@ -19,3 +19,5 @@ Služby zahrnované do vyúčtování se při otevření nájmu zobrazí sbalen�
 Mobilní rozložení tlačítka výpočtu a přehledné třířádkové informace o jednotkách.
 
 Export termínů do kalendáře: jednotlivě nebo hromadně jako soubor .ics. Bez automatické synchronizace.
+
+Výchozí upozornění kalendáře: 1 den předem.
