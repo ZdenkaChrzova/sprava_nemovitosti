@@ -1,3 +1,8 @@
+### 1.11.3
+- Oprava okamžitého ukládání intervalu nejbližších termínů.
+- Potvrzení uložené hodnoty a čekání na zápis před zobrazením přehledu.
+- IndexedDB 7 a výpočty beze změn.
+
 ### 1.11.2
 - Nastavitelný interval 0–90 dní pro Nejbližší termíny, výchozí 30 dní.
 - Na úvodu jen plánované termíny v intervalu, nejvýše pět.
