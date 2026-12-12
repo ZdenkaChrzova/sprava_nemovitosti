@@ -1,3 +1,8 @@
+### 1.11.0
+- Export jednotlivých i všech termínů do .ics.
+- Volitelné upozornění 1 nebo 7 dní předem.
+- Export bez přístupu k účtu kalendáře, beze změn IndexedDB 7 a výpočtů.
+
 ### 1.10.9
 - Tlačítko Vypočítat vyúčtování má samostatný řádek a přizpůsobivou šířku.
 - Stav jednotky, parametry a hlavní nájemník jsou v oddělených řádcích.

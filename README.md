@@ -1,4 +1,4 @@
-####### Správa nemovitostí 1.10.9
+####### Správa nemovitostí 1.11.0
 
 Rozpis služeb v detailu nájemního vyúčtování.
 
@@ -17,3 +17,5 @@ Vizuální úpravy sekcí a oddělení ukončení celého nájmu od nájemníků
 Služby zahrnované do vyúčtování se při otevření nájmu zobrazí sbalené.
 
 Mobilní rozložení tlačítka výpočtu a přehledné třířádkové informace o jednotkách.
+
+Export termínů do kalendáře: jednotlivě nebo hromadně jako soubor .ics. Bez automatické synchronizace.
