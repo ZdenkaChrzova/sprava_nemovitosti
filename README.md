@@ -1,4 +1,4 @@
-####### Správa nemovitostí 1.11.5
+####### Správa nemovitostí 1.11.6
 
 Rozpis služeb v detailu nájemního vyúčtování.
 
@@ -29,3 +29,5 @@ Ukládání intervalu ihned po zadání hodnoty, s potvrzením.
 Interval potvrdit tlačítkem Uložit interval; po uložení se ověří hodnota z databáze.
 
 Historie verzí v rozbalovací sekci; interval zobrazuje uloženou hodnotu; sbalení nejbližších termínů.
+
+Kompaktní sbalená sekce Nejbližší termíny.

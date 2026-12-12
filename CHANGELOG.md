@@ -1,3 +1,7 @@
+### 1.11.6
+- Kompaktní záhlaví sbalených Nejbližších termínů, bez rezervované výšky seznamu.
+- Zachováno ukládání stavu, data a IndexedDB 7.
+
 ### 1.11.5
 - Historie aplikace jako sbalovací sekce bez modrého tlačítka.
 - Pole intervalu načítá uloženou hodnotu bez matoucího výchozího čísla 30.

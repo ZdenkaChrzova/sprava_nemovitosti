@@ -329,3 +329,8 @@ body.dark .settlement-stale105.settlement-stale-critical106{background:#4b2020;c
 .history-details115 .version-card{margin:0 0 14px;padding:10px 0;border-bottom:1px solid var(--l)}
 .history-details115 .version-card h3{margin:0 0 7px}
 .history-details115 .version-card ul{margin:0;padding-left:22px}
+
+/* v1.11.6: compact collapsed section, no reserved list height */
+#overview .tile-section-head.upcoming-collapsed116{margin-bottom:0!important;padding:10px 12px!important;border:1px solid #425f8c;border-radius:12px;background:#1b2b4b;min-height:0!important}
+#overview .tile-section-head.upcoming-collapsed116 h2{font-size:17px;line-height:1.25}
+#overview #upcoming.upcoming-hidden115{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
