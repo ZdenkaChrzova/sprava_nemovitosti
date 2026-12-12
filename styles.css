@@ -344,3 +344,5 @@ body:not(.dark) #overview .tile-section-head:has(#toggleUpcoming182) h2{color:#f
 
 /* v1.11.13: explicit stable checkbox appearance independent of browser/theme */
 #leaseServices150 input[type="checkbox"][data-lease-year11111]{appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:#1376da!important;color-scheme:light!important;opacity:1!important;filter:none!important;cursor:pointer;}#leaseServices150 input[type="checkbox"][data-lease-year11111]:disabled{opacity:.65!important;}
+
+#leaseServices150 input[data-lease-year11111][type=checkbox]{accent-color:#1676ef!important;color-scheme:light!important;appearance:auto!important;-webkit-appearance:checkbox!important;}

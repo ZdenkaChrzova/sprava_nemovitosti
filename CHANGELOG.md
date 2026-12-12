@@ -1,3 +1,7 @@
+## v1.11.14
+- Oddělení ročních voleb služeb bez přenosu z jiného roku.
+- Stabilní modrý vzhled checkboxů a uložení zachycené hodnoty.
+
 ## v1.11.13
 - Stabilní checkboxy služeb a nezávislé roční nastavení.
 - Uložení bez okamžitého překreslení a změny vzhledu.
