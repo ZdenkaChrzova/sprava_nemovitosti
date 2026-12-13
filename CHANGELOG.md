@@ -1,3 +1,8 @@
+## v1.11.23
+- Sekce nájmu jsou při návratu sbalené a během práce si zachovají stav.
+- Formulář osoby nabízí jen relevantní služby podle číselníku a metody Osoby × dny.
+- Skrytá historická nastavení osob se nemažou; výpočtové jádro beze změny.
+
 ## v1.11.22
 - Pobyt Od–Do u nájemníků; data na jednom řádku.
 - Oprava chybně přiřazených osob i při existujícím vyúčtování, pokud nejsou zahrnuté do rozúčtování.
