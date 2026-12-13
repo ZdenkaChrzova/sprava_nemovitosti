@@ -1,3 +1,10 @@
+## v1.11.22
+- Pobyt Od–Do u nájemníků; data na jednom řádku.
+- Oprava chybně přiřazených osob i při existujícím vyúčtování, pokud nejsou zahrnuté do rozúčtování.
+- Oddělená evidence započítávaného pobytu a označení dotčených uložených vyúčtování ke kontrole.
+- Sbalené sekce nájemníků, služeb a osob pro rozúčtování.
+- Výpočtové jádro beze změny.
+
 ## v1.11.21
 - Období pobytu při výběru nájemníků pro rozúčtování.
 - Ochrana uložených období při úpravě a odebrání pobytu.

@@ -392,3 +392,6 @@ body:not(.dark) #overview .tile-section-head:has(#toggleUpcoming182) h2{color:#f
 
 /* v1.11.21: sprava pobytu */
 .occupant-remove1121{min-height:42px;flex:0 0 auto}.feature-card150:has(.occupant-remove1121){flex-wrap:wrap}.feature-card150:has(.occupant-remove1121)>div{min-width:0}@media(max-width:520px){.occupant-remove1121{width:100%}}
+
+/* v1.11.22: dvojice dat a kontrola vyúčtování */
+.date-pair1122{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;min-width:0}.date-pair1122>.field{min-width:0;grid-column:auto!important}.date-pair1122 .date-shell154{min-width:0}.review-warning1122{margin-top:12px;padding:12px;background:#fff1d6;color:#714600;border-radius:10px;font-weight:700}body.dark .review-warning1122{background:#40321b;color:#ffe2a6}@media(max-width:430px){.date-pair1122{gap:6px}.date-pair1122 .field label{font-size:11px}.date-pair1122 .date-shell154{grid-template-columns:minmax(0,1fr) 34px}.date-pair1122 .date-button154{width:34px}}
