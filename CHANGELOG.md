@@ -1,3 +1,9 @@
+## v1.11.25
+- Sekce Nájemníci a Osoby rozhodné pro rozúčtování se při práci samovolně nesbalují.
+- V evidenci nájemníků se rozlišují Aktivní a Ukončeno podle aktuálního nájmu.
+- Výpočty a data z v1.11.24 zůstávají beze změny.
+- Ikony prozatím zachovány, nový grafický návrh se nepodařilo vygenerovat.
+
 ## v1.11.24
 - Kontrolovaný přenos nákladů mezi navazujícími nájmy bez duplicit.
 - Období vyúčtování nájmu omezeno daty jeho trvání.

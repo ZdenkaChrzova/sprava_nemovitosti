@@ -395,3 +395,6 @@ body:not(.dark) #overview .tile-section-head:has(#toggleUpcoming182) h2{color:#f
 
 /* v1.11.22: dvojice dat a kontrola vyúčtování */
 .date-pair1122{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;min-width:0}.date-pair1122>.field{min-width:0;grid-column:auto!important}.date-pair1122 .date-shell154{min-width:0}.review-warning1122{margin-top:12px;padding:12px;background:#fff1d6;color:#714600;border-radius:10px;font-weight:700}body.dark .review-warning1122{background:#40321b;color:#ffe2a6}@media(max-width:430px){.date-pair1122{gap:6px}.date-pair1122 .field label{font-size:11px}.date-pair1122 .date-shell154{grid-template-columns:minmax(0,1fr) 34px}.date-pair1122 .date-button154{width:34px}}
+
+/* v1.11.25: stav nájemníků */
+.tenant-tile{position:relative;padding-top:36px!important}.tenant-state1125{position:absolute;top:9px;right:9px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.4}.tenant-state-active1125{background:#d4f5e3;color:#155c39}.tenant-state-ended1125{background:#dbe3ee;color:#34465d}.tenant-inactive1125{background:#45566e!important;color:#f3f6fb!important}.tenant-inactive1125 .tenant-line{color:#e1e8f2!important}body.dark .tenant-inactive1125{background:#33445b!important}
