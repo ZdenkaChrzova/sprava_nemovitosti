@@ -1,3 +1,8 @@
+## v1.11.26
+- Nové ikony domu s klíčem; zaoblené běžné ikony, maskovatelná ikona a Apple touch ikona.
+- Aktualizace odkazů a cache pro nové ikony.
+- Výpočty vyúčtování, databázové schéma a uložená data beze změny.
+
 ## v1.11.25
 - Sekce Nájemníci a Osoby rozhodné pro rozúčtování se při práci samovolně nesbalují.
 - V evidenci nájemníků se rozlišují Aktivní a Ukončeno podle aktuálního nájmu.
