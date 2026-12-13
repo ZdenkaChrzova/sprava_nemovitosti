@@ -1,3 +1,10 @@
+## v1.11.24
+- Kontrolovaný přenos nákladů mezi navazujícími nájmy bez duplicit.
+- Období vyúčtování nájmu omezeno daty jeho trvání.
+- Kontrola součtu před zápisem, při nesouladu bez změny uložených dat.
+- Doplnění konce pobytu při ukončení nájmu; dřívější konec zůstává.
+- Zdrojové výpočtové jádro beze změny.
+
 ## v1.11.23
 - Sekce nájmu jsou při návratu sbalené a během práce si zachovají stav.
 - Formulář osoby nabízí jen relevantní služby podle číselníku a metody Osoby × dny.
