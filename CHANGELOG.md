@@ -1,7 +1,12 @@
+## v1.11.27
+- Bílý zaoblený rámeček ikon a malé logo před názvem v horní liště.
+- Aktualizované odkazy na ikony a cache.
+- Výpočty a databázové schéma beze změny.
+
 ## v1.11.26
-- Nové ikony domu s klíčem; zaoblené běžné ikony, maskovatelná ikona a Apple touch ikona.
-- Aktualizace odkazů a cache pro nové ikony.
-- Výpočty vyúčtování, databázové schéma a uložená data beze změny.
+- Nová ikona domu s klíčem pro plochu a Dock.
+- Aktualizované odkazy na ikony a cache.
+- Výpočty a uložená data beze změny.
 
 ## v1.11.25
 - Sekce Nájemníci a Osoby rozhodné pro rozúčtování se při práci samovolně nesbalují.

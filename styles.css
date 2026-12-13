@@ -398,3 +398,6 @@ body:not(.dark) #overview .tile-section-head:has(#toggleUpcoming182) h2{color:#f
 
 /* v1.11.25: stav nájemníků */
 .tenant-tile{position:relative;padding-top:36px!important}.tenant-state1125{position:absolute;top:9px;right:9px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.4}.tenant-state-active1125{background:#d4f5e3;color:#155c39}.tenant-state-ended1125{background:#dbe3ee;color:#34465d}.tenant-inactive1125{background:#45566e!important;color:#f3f6fb!important}.tenant-inactive1125 .tenant-line{color:#e1e8f2!important}body.dark .tenant-inactive1125{background:#33445b!important}
+
+/* v1.11.27: logo in header */
+header{align-items:center;gap:10px}header .header-logo1127{display:block;flex:0 0 40px;width:40px;height:40px;object-fit:contain;border-radius:10px}header>div{min-width:0}header h1{line-height:1.25}@media(max-width:380px){header .header-logo1127{width:34px;height:34px;flex-basis:34px}header{gap:7px}header h1{font-size:18px}}
