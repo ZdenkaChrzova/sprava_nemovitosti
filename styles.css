@@ -389,3 +389,6 @@ body:not(.dark) #overview .tile-section-head:has(#toggleUpcoming182) h2{color:#f
 
 /* v1.11.20: samostatné tlačítko odebrání vazby */
 .tenant-row1120{align-items:center;gap:12px}.tenant-row1120>div{min-width:0;flex:1}.remove-tenant1120{flex:0 0 auto;min-height:42px;border:1px solid #c94b42;cursor:pointer}.remove-tenant1120:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}@media(max-width:520px){.tenant-row1120{flex-wrap:wrap}.remove-tenant1120{width:100%}}
+
+/* v1.11.21: sprava pobytu */
+.occupant-remove1121{min-height:42px;flex:0 0 auto}.feature-card150:has(.occupant-remove1121){flex-wrap:wrap}.feature-card150:has(.occupant-remove1121)>div{min-width:0}@media(max-width:520px){.occupant-remove1121{width:100%}}

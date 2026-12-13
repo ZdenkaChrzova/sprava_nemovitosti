@@ -1,3 +1,10 @@
+## v1.11.21
+- Období pobytu při výběru nájemníků pro rozúčtování.
+- Ochrana uložených období při úpravě a odebrání pobytu.
+- Odebrání pobytu bez smazání osoby.
+- Sbalené sekce nájemníků a služeb.
+- Výpočtové jádro a databázové schéma beze změny.
+
 ## v1.11.20
 - Bezpečné odebrání vazby osoby na konkrétní nájem.
 - Ochrana při existujících vyúčtováních a souvisejících nákladech.
