@@ -1,3 +1,9 @@
+## v1.11.20
+- Bezpečné odebrání vazby osoby na konkrétní nájem.
+- Ochrana při existujících vyúčtováních a souvisejících nákladech.
+- Hlavního nájemníka nelze odebrat bez změny hlavní role.
+- Osoby, data a výpočtové jádro zůstávají zachovány.
+
 ## v1.11.19
 - Období, stav a datum vytvoření přímo na kartě vyúčtování.
 - Větší a výraznější navigační tlačítka.
