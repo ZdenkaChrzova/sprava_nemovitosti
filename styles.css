@@ -411,3 +411,6 @@ header{align-items:center;gap:10px}header .header-logo1127{display:block;flex:0 
 /* High contrast warning inside dark lease card, independent of global light/dark theme. */
 #leaseCard .review-warning1122{display:block;margin-top:12px;padding:13px 15px;background:#fff1c2!important;color:#583600!important;border:2px solid #bd7700!important;border-radius:10px;font-weight:800;line-height:1.5;opacity:1!important;text-shadow:none!important}
 body.dark #leaseCard .review-warning1122{background:#50360c!important;color:#fff1bc!important;border-color:#f6c85d!important}
+
+/* v1.11.31 */
+.lease-period1131{display:block;margin-top:5px;color:#52627d;font-size:.82rem}.owner-panel1131{padding:16px;margin-bottom:16px}.owner-item1131{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #ced9ed}.owner-item1131 strong{flex:1;min-width:140px}.property-owner1131{margin:12px 0;padding:12px;background:#e9f2ff;border-radius:12px}.property-owner1131 label{display:block;font-weight:700;margin-bottom:8px}.property-owner1131 select{width:100%;padding:10px;color:#152e52;background:white;border:1px solid #9cb8e5;border-radius:8px}@media(prefers-color-scheme:dark){.property-owner1131{background:#233a55}.property-owner1131 label{color:white}}

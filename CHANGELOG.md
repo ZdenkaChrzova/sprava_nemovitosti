@@ -1,3 +1,9 @@
+## v1.11.31
+- Období nájmu na všech výsledkových kartách vyúčtování.
+- Zachování rozbalené sekce Vyúčtování služeb nemovitosti.
+- Číselník vlastníků v Servisu a přiřazení k nemovitosti.
+- Výpočtové jádro beze změny.
+
 ### v1.11.30
 - Přenesen nový model vytěžování faktur z testovací větve.
 - Zachováno pořadí polí formuláře a možnost ručního výběru z dokladu.
