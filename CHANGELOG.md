@@ -1,3 +1,9 @@
+## v1.11.29
+- Automatické vytvoření měsíčního předpisu pouze tehdy, pokud aktuální měsíc spadá do období nájmu.
+- Budoucí nájem nezakládá předpis za předchozí měsíc; ukončený nájem se nemění.
+- Již uložené předpisy a úhrady se automaticky nemažou ani neupravují.
+- Výpočtové jádro vyúčtování a databázové schéma beze změny.
+
 ## v1.11.28
 - Formulář pravidla: Metoda a Podklad vedle sebe, Platnost od/do v jednom řádku.
 - Čitelné upozornění na kontrolu vyúčtování ve světlém i tmavém režimu.
