@@ -1,3 +1,7 @@
+## v1.11.32
+- Oprava historie v Servisu, propojení vlastníka s nemovitostí a výchozího sbalení sekcí.
+- Výpočtové jádro beze změny.
+
 ## v1.11.31
 - Období nájmu na všech výsledkových kartách vyúčtování.
 - Zachování rozbalené sekce Vyúčtování služeb nemovitosti.

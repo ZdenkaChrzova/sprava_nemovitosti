@@ -414,3 +414,5 @@ body.dark #leaseCard .review-warning1122{background:#50360c!important;color:#fff
 
 /* v1.11.31 */
 .lease-period1131{display:block;margin-top:5px;color:#52627d;font-size:.82rem}.owner-panel1131{padding:16px;margin-bottom:16px}.owner-item1131{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #ced9ed}.owner-item1131 strong{flex:1;min-width:140px}.property-owner1131{margin:12px 0;padding:12px;background:#e9f2ff;border-radius:12px}.property-owner1131 label{display:block;font-weight:700;margin-bottom:8px}.property-owner1131 select{width:100%;padding:10px;color:#152e52;background:white;border:1px solid #9cb8e5;border-radius:8px}@media(prefers-color-scheme:dark){.property-owner1131{background:#233a55}.property-owner1131 label{color:white}}
+
+#ownerFold1132{margin-bottom:14px}#ownerFold1132 summary{cursor:pointer;font-weight:700}#ownerRef1132{width:100%;min-height:42px}

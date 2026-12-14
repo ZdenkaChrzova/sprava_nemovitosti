@@ -16,3 +16,6 @@ Aktualizace v1.11.30: nahrajte soubory z aktualizačního ZIPu přes stávajíc�
 
 ## v1.11.31
 Aktualizační soubory nahrajte přes stávající v1.11.30. Ostatní soubory, zejména sw.js, manifest a ikony, ponechte na serveru. Před aktualizací zálohujte JSON.
+
+## v1.11.32
+Aktualizace přes v1.11.31. Před instalací exportujte JSON. Závislosti a ikony ponechte beze změny.
