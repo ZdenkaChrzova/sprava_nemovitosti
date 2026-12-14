@@ -1,3 +1,8 @@
+## v1.11.35
+- Varování u nájmu označuje konkrétní vyúčtovací období.
+- Příznak kontroly se ruší pouze u úspěšně aktualizovaného vyúčtování nájmu.
+- Výpočtové jádro a uložené částky beze změny až do výslovného přepočtu.
+
 ## v1.11.34
 - Údaje vlastníka z číselníku v PDF vyúčtování nájmu.
 - Historie Servisu obsahuje verze 1.11.33 a 1.11.34.

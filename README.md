@@ -22,3 +22,6 @@ Aktualizace přes v1.11.31. Před instalací exportujte JSON. Závislosti a ikon
 
 ## v1.11.33
 Před aktualizací exportujte JSON. Nasazujte přes v1.11.32.
+
+## v1.11.35
+Před nasazením exportujte úplnou zálohu. Ověřte přepočet 2026 a nedotčené 2025.
