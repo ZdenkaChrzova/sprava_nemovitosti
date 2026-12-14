@@ -19,3 +19,6 @@ Aktualizační soubory nahrajte přes stávající v1.11.30. Ostatní soubory, z
 
 ## v1.11.32
 Aktualizace přes v1.11.31. Před instalací exportujte JSON. Závislosti a ikony ponechte beze změny.
+
+## v1.11.33
+Před aktualizací exportujte JSON. Nasazujte přes v1.11.32.

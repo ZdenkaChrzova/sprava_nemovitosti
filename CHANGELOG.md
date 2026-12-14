@@ -1,3 +1,8 @@
+## v1.11.33
+- Výběr vlastníka z číselníku při založení i editaci nemovitosti.
+- Čas posledního přepočtu na kartě vyúčtování a výchozí sbalení sekce.
+- Zachování výpočtového jádra.
+
 ## v1.11.32
 - Oprava historie v Servisu, propojení vlastníka s nemovitostí a výchozího sbalení sekcí.
 - Výpočtové jádro beze změny.
