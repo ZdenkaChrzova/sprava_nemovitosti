@@ -106,7 +106,15 @@ async function ocr160(src, statusEl) {
 }
 
 function normDate160(v) {
-  const m = String(v || '').replace(/\s*([.\/-])\s*/g, '$1').match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);
+  const raw = String(v || '').trim();
+  const isoM = raw.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+  if (isoM) {
+    const dt = new Date(`${isoM[1]}-${isoM[2]}-${isoM[3]}T12:00:00`);
+    if (dt.getFullYear() === +isoM[1] && dt.getMonth() + 1 === +isoM[2] && dt.getDate() === +isoM[3]) {
+      return `${isoM[1]}-${isoM[2]}-${isoM[3]}`;
+    }
+  }
+  const m = raw.replace(/\s*([.\/-])\s*/g, '$1').match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);
   if (!m) return '';
   const d = m[1].padStart(2, '0'), mo = m[2].padStart(2, '0'), y = m[3];
   const iso = `${y}-${mo}-${d}`;
@@ -115,8 +123,44 @@ function normDate160(v) {
 }
 
 function num160(v) {
-  const n = String(v ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.').replace(/[^\d.+-]/g, '');
-  return n && Number.isFinite(Number(n)) ? String(Number(n)) : '';
+  let s = String(v ?? '').trim();
+  if (!s) return '';
+  // Reject date strings like 01.01.2025
+  if (/^\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}$/.test(s)) return '';
+  // Normalize Czech whole-crown dash notation: "4 500,-" or "4 500.-" -> "4500"
+  s = s.replace(/([,.])\s*[-–—]\s*(?:Kč|CZK)?\s*$/i, '');
+  s = s.replace(/(?:Kč|CZK)\s*$/i, '');
+  const n = s.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.').replace(/[^\d.+-]/g, '');
+  if (!n || n === '.' || n === '-' || n === '+') return '';
+  return Number.isFinite(Number(n)) ? String(Number(n)) : '';
+}
+
+function parseAmountToken190(v, allowBareInteger = false) {
+  const raw = String(v ?? '').trim();
+  if (!raw) return '';
+  if (/\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}/.test(raw)) return '';
+  const hasDecimal = /[,.]\d{1,2}\b/.test(raw);
+  const hasDashCrown = /[,.]\s*[-–—]/.test(raw);
+  const hasCurrency = /\b(?:Kč|CZK)\b/i.test(raw);
+  const hasThousandsSpace = /\d[\s\u00a0\u202f]\d{3}/.test(raw);
+  if (!hasDecimal && !hasDashCrown && !hasCurrency && !(allowBareInteger && (hasThousandsSpace || /^\s*-?\d{1,6}\s*$/.test(raw)))) {
+    return '';
+  }
+  const parsed = num160(raw);
+  if (!parsed) return '';
+  const absVal = Math.abs(Number(parsed));
+  // Guard against bare 4-digit years (e.g. 2024, 2025, 2026) unless currency/decimal/dash is present
+  if (!hasDecimal && !hasDashCrown && !hasCurrency && absVal >= 1990 && absVal <= 2099) return '';
+  // Guard against unformatted long IDs (e.g. IČO 49903209) without currency/decimal
+  if (!hasDecimal && !hasDashCrown && !hasCurrency && !hasThousandsSpace && absVal >= 1000000) return '';
+  return parsed;
+}
+
+function stripParentheticalDurations190(text) {
+  return String(text || '').replace(
+    /\(\s*\d+(?:[,.]\d+)?\s*(?:měsíc(?:ů|e|i)?|měs\.?|dn[ůií]|den|rok(?:y|ů)?|let|týdn[ůy]|týden)\s*\)/gi,
+    ' '
+  );
 }
 
 function invoiceNo1811(v) {
@@ -172,24 +216,25 @@ const SUPPLIER_PROFILES190 = [
       const out = {};
       const inv = p.match(/VYÚČTOVÁNÍ\s+DODÁVKY\s+PLYNU[\s*]*č\.\s*(\d{6,})/i);
       if (inv) out.invoiceNumber = { value: inv[1], score: 99, reason: 'Číslo vyúčtování innogy v záhlaví dokladu.' };
-      const per = p.match(/za\s+zúčtovací\s+období\s*:\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
+      const per = p.match(/za\s+zúčtovací\s+období\s*:\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–—−]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
       if (per) {
         out.periodFrom = { value: normDate160(per[1]), score: 99, reason: 'Začátek zúčtovacího období innogy.' };
         out.periodTo = { value: normDate160(per[2]), score: 99, reason: 'Konec zúčtovacího období innogy.' };
       }
       const issue = p.match(/Datum\s+vystavení\s*:\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
       if (issue) out.issueDate = { value: normDate160(issue[1]), score: 99, reason: 'Datum vystavení v záhlaví vyúčtování innogy.' };
-      const use = p.match(/dodané\s+množství\s+plynu\s+v\s+kWh[^\d]*(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d+)?)/i);
+      const pNoDur = stripParentheticalDurations190(p);
+      const use = pNoDur.match(/dodané\s+množství\s+plynu\s+v\s+kWh[^\d]*(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d+)?)/i);
       if (use) {
         out.consumption = { value: num160(use[1]), score: 99, reason: 'Spotřeba plynu v kWh z rekapitulace.' };
         out.consumptionUnit = 'kWh';
       }
-      const cost = p.match(/celková\s+cena\s+plynu\s+a\s+ostatních\s+produktů\s+(?!\(bez\s*DPH\))(-?\d{1,3}(?:[ .]\d{3})*,\d{2})/i);
+      const cost = p.match(/celková\s+cena\s+plynu\s+a\s+ostatních\s+produktů\s+(?!\(bez\s*DPH\))(-?\d{1,3}(?:[ .]\d{3})*(?:[,.]\d{2}|[,.]-)?)/i);
       if (cost) out.totalCost = { value: num160(cost[1]), score: 99, reason: 'Celková cena plynu včetně DPH.' };
-      const adv = p.match(/přijaté\s+platby\s+celkem\s*(-?\d{1,3}(?:[ .]\d{3})*,\d{2})/i);
+      const adv = p.match(/přijaté\s+platby\s+celkem\s*(-?\d{1,3}(?:[ .]\d{3})*(?:[,.]\d{2}|[,.]-)?)/i);
       if (adv) out.supplierAdvances = { value: String(Math.abs(Number(num160(adv[1])))), score: 99, reason: 'Přijaté zálohy z rekapitulace plateb.' };
-      const over = p.match(/PŘEPLATEK\s+(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);
-      const under = p.match(/NEDOPLATEK\s+(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);
+      const over = p.match(/PŘEPLATEK\s+(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d{2}|[,.]-)?)\s*Kč/i);
+      const under = p.match(/NEDOPLATEK\s+(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d{2}|[,.]-)?)\s*Kč/i);
       if (over) out.supplierBalance = { value: String(-Math.abs(Number(num160(over[1])))), score: 99, reason: 'Přeplatek innogy (evidován se znaménkem mínus).' };
       else if (under) out.supplierBalance = { value: num160(under[1]), score: 99, reason: 'Nedoplatek innogy k úhradě.' };
       return out;
@@ -204,7 +249,7 @@ const SUPPLIER_PROFILES190 = [
       const out = {};
       const inv = p.match(/(?:Evidenční\s+číslo\s+daňového\s+dokladu\s*-?\s*faktura|Evidenční\s+číslo\s+daňového\s+dokladu)[\s\S]{0,180}?\b(\d{8,})\b/i);
       if (inv) out.invoiceNumber = { value: inv[1], score: 99, reason: 'Evidenční číslo daňového dokladu SčVK.' };
-      const per = p.match(/Fakturované\s+období\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
+      const per = p.match(/Fakturované\s+období\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–—−]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
       if (per) {
         out.periodFrom = { value: normDate160(per[1]), score: 99, reason: 'Začátek fakturovaného období SčVK.' };
         out.periodTo = { value: normDate160(per[2]), score: 99, reason: 'Konec fakturovaného období SčVK.' };
@@ -213,16 +258,17 @@ const SUPPLIER_PROFILES190 = [
       if (issue) out.issueDate = { value: normDate160(issue[1]), score: 98, reason: 'Datum vystavení dokladu SčVK.' };
       const due = p.match(/Datum\s+splatnosti\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
       if (due) out.dueDate = { value: normDate160(due[1]), score: 98, reason: 'Datum splatnosti dokladu SčVK.' };
-      const water = p.match(/Fakt\.\s*vodné\s+(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d+)?)\s*m[³3]/i);
+      const pNoDur = stripParentheticalDurations190(p);
+      const water = pNoDur.match(/Fakt\.\s*vodné\s+(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d+)?)\s*m[³3]/i);
       if (water) {
         out.consumption = { value: num160(water[1]), score: 98, reason: 'Fakturované vodné v m³.' };
         out.consumptionUnit = 'm³';
       }
-      const cost = p.match(/Celkem\s+s\s+DPH\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);
+      const cost = p.match(/Celkem\s+s\s+DPH\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d{2}|[,.]-)?)\s*Kč/i);
       if (cost) out.totalCost = { value: num160(cost[1]), score: 98, reason: 'Celkem s DPH ze souhrnu SčVK.' };
-      const adv = p.match(/Zahrnuté\s+zálohy\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);
+      const adv = p.match(/Zahrnuté\s+zálohy\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d{2}|[,.]-)?)\s*Kč/i);
       if (adv) out.supplierAdvances = { value: num160(adv[1]), score: 98, reason: 'Zahrnuté zálohy SčVK.' };
-      const bal = p.match(/Celkem\s+k\s+úhradě\s*[:\-]?\s*(-?\d{1,3}(?:[ .]\d{3})*,\d{2})\s*Kč/i);
+      const bal = p.match(/Celkem\s+k\s+úhradě\s*[:\-]?\s*(-?\d{1,3}(?:[ .]\d{3})*(?:[,.]\d{2}|[,.]-)?)\s*Kč/i);
       if (bal) out.supplierBalance = { value: num160(bal[1]), score: 98, reason: 'Celkem k úhradě / saldo SčVK.' };
       return out;
     }
@@ -236,14 +282,14 @@ const SUPPLIER_PROFILES190 = [
       const out = {};
       const inv = p.match(/(?:Číslo\s+daňového\s+dokladu|Číslo\s+dokladu|Faktura\s+č\.?)\s*[:\-]?\s*([A-Z0-9-]{6,})/i);
       if (inv && invoiceNo1811(inv[1])) out.invoiceNumber = { value: invoiceNo1811(inv[1]), score: 97, reason: 'Číslo dokladu ČEZ.' };
-      const per = p.match(/(?:Fakturační|Zúčtovací)\s+období\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
+      const per = p.match(/(?:Fakturační|Zúčtovací)\s+období\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–—−]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
       if (per) {
         out.periodFrom = { value: normDate160(per[1]), score: 97, reason: 'Začátek fakturačního období ČEZ.' };
         out.periodTo = { value: normDate160(per[2]), score: 97, reason: 'Konec fakturačního období ČEZ.' };
       }
-      const cost = p.match(/(?:Celkem\s+za\s+elektřinu\s+s\s+DPH|Celkem\s+s\s+DPH)\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*,\d{2})/i);
+      const cost = p.match(/(?:Celkem\s+za\s+elektřinu\s+s\s+DPH|Celkem\s+s\s+DPH)\s*[:\-]?\s*(\d{1,3}(?:[ .]\d{3})*(?:[,.]\d{2}|[,.]-)?)/i);
       if (cost) out.totalCost = { value: num160(cost[1]), score: 96, reason: 'Celková částka s DPH ČEZ.' };
-      const adv = p.match(/(?:Zaplacené\s+zálohy|Uhrazené\s+zálohy|Přijaté\s+platby)\s*[:\-]?\s*(-?\d{1,3}(?:[ .]\d{3})*,\d{2})/i);
+      const adv = p.match(/(?:Zaplacené\s+zálohy|Uhrazené\s+zálohy|Přijaté\s+platby)\s*[:\-]?\s*(-?\d{1,3}(?:[ .]\d{3})*(?:[,.]\d{2}|[,.]-)?)/i);
       if (adv) out.supplierAdvances = { value: String(Math.abs(Number(num160(adv[1])))), score: 96, reason: 'Zaplacené zálohy ČEZ.' };
       return out;
     }
@@ -291,7 +337,7 @@ function positionalLookup190(items, labelRe, valueRe, validator = v => v, page =
   for (const l of pageItems.filter(i => labelRe.test(i.s))) {
     // 1. Directly below in the same column
     const below = pageItems
-      .filter(i => i !== l && Math.abs(i.x - l.x) <= 125 && l.y - i.y >= 3 && l.y - i.y <= 75)
+      .filter(i => i !== l && Math.abs(i.x - l.x) <= 130 && l.y - i.y >= 3 && l.y - i.y <= 78)
       .sort((a, b) => Math.abs(a.x - l.x) - Math.abs(b.x - l.x) || Math.abs((l.y - 20) - a.y) - Math.abs((l.y - 20) - b.y));
     for (const cand of below) {
       const m = cand.s.match(valueRe);
@@ -300,7 +346,7 @@ function positionalLookup190(items, labelRe, valueRe, validator = v => v, page =
     }
     // 2. To the right on the same horizontal row
     const right = pageItems
-      .filter(i => i !== l && Math.abs(i.y - l.y) <= 6 && i.x > l.x && i.x - l.x <= 320)
+      .filter(i => i !== l && Math.abs(i.y - l.y) <= 6 && i.x > l.x && i.x - l.x <= 340)
       .sort((a, b) => a.x - b.x);
     for (const cand of right) {
       const m = cand.s.match(valueRe);
@@ -339,49 +385,163 @@ function pickBestCandidate190(...candidates) {
   return candidates.filter(c => c && c.value !== '' && c.value != null).sort((a, b) => b.score - a.score)[0] || null;
 }
 
+function cleanSupplierCandidate190(raw) {
+  let s = String(raw || '').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^(?:Dodavatel|Obchodník|Poskytovatel|Vystavil|Prodávající)\s*[:\-]?\s*/i, '');
+  s = s.replace(/\s+(?:Odběratel|Příjemce|Konečný\s+příjemce|IČO?|DIČ|Sídlo|Faktura|Daňový\s+doklad|Evidenční\s+číslo|Datum|Variabilní)\b.*$/i, '');
+  s = s.replace(/^[\s:;,\-–—]+|[\s:;,\-–—]+$/g, '').trim();
+  if (s.length < 3 || s.length > 95) return '';
+  if (/^(?:Odběratel|Příjemce|Dodavatel|Obchodník|Poskytovatel|Faktura|Daňový\s+doklad|Vyúčtování|Rozpis|Rekapitulace|Souhrn|Strana\s+\d|IČO?|DIČ|Bankovní\s+spojení|Číslo\s+účtu|Variabilní\s+symbol|Datum\s+vystavení|Datum\s+splatnosti|Zúčtovací\s+období|Fakturační\s+období)$/i.test(s)) return '';
+  if (/^[\d\s.,\/-]+$/.test(s)) return '';
+  return s;
+}
+
+function extractSupplier190(page1, items) {
+  const legalFormRe = /(?:a\.\s*s\.|s\.\s*r\.\s*o\.|a\.s\.|s\.r\.o\.|spol\.\s*s\s*r\.o\.|v\.\s*o\.\s*s\.|v\.o\.s\.|k\.\s*s\.|k\.s\.|p\.\s*o\.|p\.o\.|s\.\s*p\.|s\.p\.|z\.\s*s\.|z\.s\.|z\.\s*ú\.|z\.ú\.|o\.\s*p\.\s*s\.|o\.p\.s\.|družstvo|bytové\s+družstvo|společenství\s+vlastníků|(?:statutární\s+)?město\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]|obec\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]|městská\s+část\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/i;
+
+  // 1. Positional lookup below/right of "Dodavatel" / "Obchodník" / "Poskytovatel"
+  const posSup = positionalLookup190(
+    items,
+    /^(?:Dodavatel|Obchodník|Poskytovatel|Prodávající)\s*:?$/i,
+    /^(.{3,95})$/,
+    cleanSupplierCandidate190
+  );
+  if (posSup) return { ...posSup, reason: 'Název dodavatele načten z bloku Dodavatel.' };
+
+  // 2. Same-line or next-line after explicit supplier label in text
+  const lines = String(page1 || '').split(/\n+/).map(s => s.replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^(?:Dodavatel|Obchodník|Poskytovatel|Prodávající)\s*[:\-]?\s*(.*)$/i);
+    if (!m) continue;
+    const inlineVal = cleanSupplierCandidate190(m[1]);
+    if (inlineVal) {
+      return { value: inlineVal, score: 93, reason: 'Název dodavatele na řádku u popisku Dodavatel.' };
+    }
+    const nextVal = cleanSupplierCandidate190(lines[i + 1] || '');
+    if (nextVal) {
+      return { value: nextVal, score: 90, reason: 'Název dodavatele na řádku pod popiskem Dodavatel.' };
+    }
+  }
+
+  // Restrict fallback search to the supplier section (before Odběratel / Příjemce) so customer is not picked
+  const supplierZone = String(page1 || '').split(/\b(?:Odběratel|Konečný\s+příjemce|Příjemce\s+služby)\b/i)[0] || page1;
+
+  // 3. Entity with Czech legal form or municipality in supplier zone
+  const legalMatch = supplierZone.match(
+    new RegExp(`([A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ0-9][^\\n]{1,80}?${legalFormRe.source})`, 'i')
+  );
+  if (legalMatch) {
+    const cleaned = cleanSupplierCandidate190(legalMatch[1]);
+    if (cleaned) {
+      return { value: cleaned, score: 88, reason: 'Obchodní firma nebo organizace v záhlaví dokladu.' };
+    }
+  }
+
+  // 4. Line immediately preceding "IČO" in the supplier header block (handles OSVČ / sole proprietors)
+  const zoneLines = supplierZone.split(/\n+/).map(s => s.replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
+  for (let i = 1; i < Math.min(zoneLines.length, 14); i++) {
+    if (/^IČO?\s*[:\-]?\s*\d{6,8}\b/i.test(zoneLines[i])) {
+      const prevCand = cleanSupplierCandidate190(zoneLines[i - 1]);
+      if (prevCand && !/^\d/.test(prevCand)) {
+        return { value: prevCand, score: 82, reason: 'Subjekt uvedený bezprostředně nad IČO dodavatele.' };
+      }
+    }
+  }
+
+  return null;
+}
+
+function extractPeriod190(page1, items, fb) {
+  const datePart = '\\d{1,2}\\s*[.\\/-]\\s*\\d{1,2}\\s*[.\\/-]\\s*\\d{4}';
+  const rangeSep = '(?:[-–—−]|až|do|to)';
+  const rangeRe = new RegExp(`(${datePart})\\s*${rangeSep}\\s*(${datePart})`, 'i');
+  const labelRe = /^(?:Zúčtovací|Fakturační|Fakturované|Zúčt\\.?|Fakt\\.?)\\s+období$|^Období(?:\\s+(?:plnění|spotřeby|dodávky|služby))?$|^Doba\\s+plnění$/i;
+
+  let periodFrom = null, periodTo = null;
+
+  // 1. Positional lookup below/right of period label
+  const posPeriod = positionalLookup190(items, labelRe, rangeRe);
+  if (posPeriod) {
+    const m = posPeriod.value.match(rangeRe);
+    if (m) {
+      periodFrom = { value: normDate160(m[1]), score: 96, reason: 'Začátek období v poli zúčtovacího období.' };
+      periodTo = { value: normDate160(m[2]), score: 96, reason: 'Konec období v poli zúčtovacího období.' };
+    }
+  }
+
+  // 2. Textual search with explicit period labels (including "za období od ... do ...")
+  if (!periodFrom || !periodTo) {
+    const textRangeRe = new RegExp(
+      `(?:zúčtovací\\s+období|fakturační\\s+období|fakturované\\s+období|zúčt\\.?\\s+období|fakt\\.?\\s+období|za\\s+období|období\\s+(?:plnění|spotřeby|dodávky|služby)|doba\\s+plnění|období)\\s*[:\\-]?\\s*(?:od\\s+)?(${datePart})\\s*${rangeSep}\\s*(${datePart})`,
+      'i'
+    );
+    const perRe = page1.match(textRangeRe);
+    if (perRe) {
+      periodFrom = periodFrom || { value: normDate160(perRe[1]), score: 94, reason: 'Začátek období z textu dokladu.' };
+      periodTo = periodTo || { value: normDate160(perRe[2]), score: 94, reason: 'Konec období z textu dokladu.' };
+    }
+  }
+
+  // 3. Separate "Od:" and "Do:" lines/labels if still missing
+  if (!periodFrom) {
+    const fromSingle = lineNearLookup190(
+      page1,
+      [/období\s+od/i, /plnění\s+od/i, /platnost\s+od/i, /\bod\s*:/i],
+      new RegExp(`(${datePart})`),
+      normDate160
+    );
+    if (fromSingle) periodFrom = fromSingle;
+  }
+  if (!periodTo) {
+    const toSingle = lineNearLookup190(
+      page1,
+      [/období\s+do/i, /plnění\s+do/i, /platnost\s+do/i, /\bdo\s*:/i],
+      new RegExp(`(${datePart})`),
+      normDate160
+    );
+    if (toSingle) periodTo = toSingle;
+  }
+
+  // 4. Standalone "od DD.MM.RRRR do DD.MM.RRRR" anywhere on page 1
+  if (!periodFrom || !periodTo) {
+    const odDoRe = page1.match(new RegExp(`\\bod\\s+(${datePart})\\s+(?:do|až)\\s+(${datePart})`, 'i'));
+    if (odDoRe) {
+      periodFrom = periodFrom || { value: normDate160(odDoRe[1]), score: 86, reason: 'Začátek období (od–do) na první straně.' };
+      periodTo = periodTo || { value: normDate160(odDoRe[2]), score: 86, reason: 'Konec období (od–do) na první straně.' };
+    }
+  }
+
+  return {
+    periodFrom: pickBestCandidate190(periodFrom, fb.periodFrom),
+    periodTo: pickBestCandidate190(periodTo, fb.periodTo)
+  };
+}
+
 function genericLabelExtract190(page1, fullText, items, fileName) {
   const fb = fileFallback170(fileName);
   const dateRe = /(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/;
-  const amountRe = /(-?\d{1,3}(?:[ .\u00a0\u202f]\d{3})*,\d{2})/;
+  // Matches amounts with decimals (12 345,67 / 12345.67), dash-crowns (4 500,-), or whole numbers with Kč/CZK or label context
+  const flexibleAmountRe = /(-?\d{1,3}(?:[ .\u00a0\u202f]\d{3})*(?:[,.]\d{1,2}|[,.]\s*[-–—])|-?\d+(?:[,.]\d{1,2}|[,.]\s*[-–—])|-?\d{1,3}(?:[ .\u00a0\u202f]\d{3})+(?:\s*(?:Kč|CZK))?|-?\d+\s*(?:Kč|CZK))/i;
+  const labeledWholeOrDecAmountRe = /(-?\d{1,3}(?:[ .\u00a0\u202f]\d{3})*(?:[,.]\d{1,2}|[,.]\s*[-–—])?|-?\d+(?:[,.]\d{1,2}|[,.]\s*[-–—])?)(?:\s*(?:Kč|CZK))?/i;
   const codeRe = /([A-Z0-9][A-Z0-9\/-]{4,})/i;
 
-  // Supplier
-  const supplierMatch =
-    page1.match(/DODAVATEL\s*[:\-]?\s*([^\n]+(?:s\.r\.o\.|a\.s\.|spol\.\s*s\s*r\.o\.|v\.o\.s\.|družstvo))/i) ||
-    page1.match(/((?:[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^\n]{2,75}?)(?:,\s*)?(?:a\.\s*s\.|s\.\s*r\.\s*o\.|a\.s\.|s\.r\.o\.|spol\.\s*s\s*r\.o\.))/i);
-  const supplier = supplierMatch
-    ? { value: supplierMatch[1].replace(/\s+/g, ' ').trim(), score: 88, reason: 'Obchodní firma dodavatele na první straně.' }
-    : null;
+  // 1. Supplier
+  const supplier = extractSupplier190(page1, items);
 
-  // Invoice number
+  // 2. Invoice number
   const invoiceNumber = pickBestCandidate190(
-    positionalLookup190(items, /^(?:Č[IÍ]SLO FAKTURY|EVIDENČN[IÍ] Č[IÍ]SLO (?:DAŇOV[EÉ]HO )?DOKLADU|DAŇOV[ÝY] DOKLAD Č\.?)$/i, codeRe, invoiceNo1811),
-    lineNearLookup190(page1, [/(?:číslo\s+faktury|faktura\s*č\.?|daňový\s+doklad\s*č\.?|evidenční\s+číslo(?:\s+daňového\s+dokladu)?|číslo\s+dokladu|invoice\s*(?:no\.?|number))/i], codeRe, invoiceNo1811),
+    positionalLookup190(items, /^(?:Č[IÍ]SLO FAKTURY|EVIDENČN[IÍ] Č[IÍ]SLO (?:DAŇOV[EÉ]HO )?DOKLADU|DAŇOV[ÝY] DOKLAD Č\.?|VARIABILN[IÍ] SYMBOL)$/i, codeRe, invoiceNo1811),
+    lineNearLookup190(page1, [/(?:číslo\s+faktury|faktura\s*č\.?|daňový\s+doklad\s*č\.?|evidenční\s+číslo(?:\s+daňového\s+dokladu)?|číslo\s+dokladu|variabilní\s+symbol|invoice\s*(?:no\.?|number))/i], codeRe, invoiceNo1811),
     fb.invoiceNumber
   );
 
-  // Billing period
-  let periodFrom = null, periodTo = null;
-  const posPeriod = positionalLookup190(items, /^(?:Zúčtovací|Fakturační|Fakturované)\s+období$/i, /(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}\s*[-–]\s*\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/);
-  if (posPeriod) {
-    const ds = posPeriod.value.match(/\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}/g) || [];
-    if (ds[0]) periodFrom = { value: normDate160(ds[0]), score: 96, reason: 'Začátek období v poli Zúčtovací/Fakturační období.' };
-    if (ds[1]) periodTo = { value: normDate160(ds[1]), score: 96, reason: 'Konec období v poli Zúčtovací/Fakturační období.' };
-  }
-  if (!periodFrom || !periodTo) {
-    const perRe = page1.match(/(?:zúčtovací\s+období|fakturační\s+období|fakturované\s+období|za\s+období|období\s+dodávky)\s*[:\-]?\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*(?:-|–|až|do)\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/i);
-    if (perRe) {
-      periodFrom = periodFrom || { value: normDate160(perRe[1]), score: 94, reason: 'Začátek zúčtovacího období v textu.' };
-      periodTo = periodTo || { value: normDate160(perRe[2]), score: 94, reason: 'Konec zúčtovacího období v textu.' };
-    }
-  }
-  periodFrom = pickBestCandidate190(periodFrom, fb.periodFrom);
-  periodTo = pickBestCandidate190(periodTo, fb.periodTo);
+  // 3. Billing period (Od - Do)
+  const { periodFrom, periodTo } = extractPeriod190(page1, items, fb);
 
-  // Issue & Due dates
+  // 4. Issue & Due dates
   const issueDate = pickBestCandidate190(
     positionalLookup190(items, /^Datum\s+vystavení$/i, dateRe, normDate160),
-    lineNearLookup190(page1, [/datum\s+vystavení/i, /vystaveno\s+dne/i, /vystaveno/i], dateRe, normDate160),
+    lineNearLookup190(page1, [/datum\s+vystavení/i, /vystaveno\s+dne/i, /vystaveno/i, /datum\s+vyhotovení/i], dateRe, normDate160),
     fb.issueDate
   );
   const dueDate = pickBestCandidate190(
@@ -389,22 +549,62 @@ function genericLabelExtract190(page1, fullText, items, fileName) {
     lineNearLookup190(page1, [/datum\s+splatnosti/i, /splatnost/i, /uhradit\s+do/i, /zaplaťte\s+do/i], dateRe, normDate160)
   );
 
-  // Consumption
+  // 5. Consumption (filtering out parenthetical period durations like "(12 měsíců)", "(365 dní)")
+  const page1NoDurations = stripParentheticalDurations190(page1);
   let consumption = null, consumptionUnit = '';
-  const qtyMatch = page1.match(/(\d{1,3}(?:[ .\u00a0]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|měsíců)/i);
+  const labeledQtyMatch = page1NoDurations.match(
+    /(?:spotřeba|dodané\s+množství|fakturované\s+množství|odebrané\s+množství|množství\s+celkem|fakt\.\s*(?:vodné|stočné))[^\n\d]{0,35}(\d{1,3}(?:[ .\u00a0\u202f]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|MJ|l|litrů|ks)\b/i
+  );
+  const generalQtyMatch = page1NoDurations.match(
+    /(\d{1,3}(?:[ .\u00a0\u202f]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|MJ)\b/i
+  );
+  const qtyMatch = labeledQtyMatch || generalQtyMatch;
   if (qtyMatch) {
-    consumption = { value: num160(qtyMatch[1]), score: 86, reason: 'Množství s jednotkou nalezeno na první straně.' };
-    consumptionUnit = qtyMatch[2].replace('m3', 'm³');
+    consumption = {
+      value: num160(qtyMatch[1]),
+      score: labeledQtyMatch ? 91 : 84,
+      reason: labeledQtyMatch ? 'Spotřeba / množství u popisku na první straně.' : 'Množství s fyzikální jednotkou nalezeno na první straně.'
+    };
+    consumptionUnit = qtyMatch[2].replace(/^m3$/i, 'm³');
   }
 
-  // Financials
+  // 6. Financials (supports both decimal haléře AND whole crowns like "4 500 Kč" or "4 500,-")
   const totalCost = pickBestCandidate190(
-    positionalLookup190(items, /^(?:ČÁSTKA K ÚHRADĚ|CELKEM S DPH|CELKOVÁ CENA)$/i, amountRe, num160),
-    lineNearLookup190(page1, [/celkem\s+s\s+DPH/i, /celková\s+cena(?!\s*\(bez\s*DPH\))/i, /částka\s+k\s+úhradě/i, /fakturovaná\s+částka/i, /souhrn\s+částek\s+celkem/i], amountRe, num160)
+    positionalLookup190(items, /^(?:ČÁSTKA K ÚHRADĚ|CELKEM S DPH|CELKOVÁ CENA|CENA CELKEM|CELKEM K ÚHRADĚ)$/i, labeledWholeOrDecAmountRe, v => parseAmountToken190(v, true)),
+    lineNearLookup190(
+      page1,
+      [/celkem\s+s\s+DPH/i, /celková\s+cena(?!\s*\(bez\s*DPH\))/i, /cena\s+celkem/i, /částka\s+k\s+úhradě/i, /celkem\s+k\s+úhradě/i, /fakturovaná\s+částka/i, /souhrn\s+částek\s+celkem/i, /k\s+úhradě\s+celkem/i],
+      labeledWholeOrDecAmountRe,
+      v => parseAmountToken190(v, true)
+    ),
+    lineNearLookup190(page1, [/celkem/i, /k\s+úhradě/i], flexibleAmountRe, v => parseAmountToken190(v, false))
   );
-  const supplierAdvances = lineNearLookup190(page1, [/přijaté\s+platby/i, /zaplacené\s+zálohy/i, /uhrazené\s+zálohy/i, /zahrnuté\s+zálohy/i, /zálohy\s+celkem/i], amountRe, v => String(Math.abs(Number(num160(v)))));
-  const over = lineNearLookup190(page1, [/přeplatek/i], amountRe, v => String(-Math.abs(Number(num160(v)))));
-  const under = lineNearLookup190(page1, [/nedoplatek/i, /doplatek/i], amountRe, num160);
+
+  const supplierAdvances = lineNearLookup190(
+    page1,
+    [/přijaté\s+platby/i, /zaplacené\s+zálohy/i, /uhrazené\s+zálohy/i, /zahrnuté\s+zálohy/i, /zálohy\s+celkem/i, /odečet\s+záloh/i],
+    labeledWholeOrDecAmountRe,
+    v => {
+      const n = parseAmountToken190(v, true);
+      return n !== '' ? String(Math.abs(Number(n))) : '';
+    }
+  );
+
+  const over = lineNearLookup190(
+    page1,
+    [/přeplatek/i],
+    labeledWholeOrDecAmountRe,
+    v => {
+      const n = parseAmountToken190(v, true);
+      return n !== '' ? String(-Math.abs(Number(n))) : '';
+    }
+  );
+  const under = lineNearLookup190(
+    page1,
+    [/nedoplatek/i, /doplatek/i],
+    labeledWholeOrDecAmountRe,
+    v => parseAmountToken190(v, true)
+  );
   const supplierBalance = pickBestCandidate190(over, under);
 
   return {
@@ -443,8 +643,8 @@ async function applyLearnedRules190(cleanText, data, confidence) {
         confidence[field] = { value: picked, score: 92, reason: `Načteno podle dříve uložené volby pro dodavatele (${hint.labelPrefix}).` };
       }
     } else if (['totalCost', 'supplierAdvances', 'supplierBalance', 'allocationAmount', 'consumption'].includes(field)) {
-      const m = windowText.match(/-?\d{1,3}(?:[\s\u00a0]\d{3})*,\d{2}/);
-      const picked = m ? num160(m[0]) : '';
+      const m = windowText.match(/-?\d{1,3}(?:[\s\u00a0\u202f]\d{3})*(?:[,.]\d{1,2}|[,.]\s*[-–—])?|-?\d+(?:[,.]\d{1,2}|[,.]\s*[-–—])?/);
+      const picked = m ? parseAmountToken190(m[0], true) : '';
       if (picked && !data[field]) {
         data[field] = picked;
         confidence[field] = { value: picked, score: 92, reason: `Načteno podle dříve uložené volby pro dodavatele (${hint.labelPrefix}).` };
@@ -468,8 +668,8 @@ function collectAllCandidates190(cleanText, existingInvoices = []) {
   }
 
   for (const line of lines) {
-    // 1. Date ranges (Od - Do)
-    for (const m of line.matchAll(/(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*[-–]\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/g)) {
+    // 1. Date ranges (Od - Do, including od ... do ...)
+    for (const m of line.matchAll(/(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})\s*(?:[-–—−]|až|do)\s*(\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4})/ig)) {
       const d1 = normDate160(m[1]), d2 = normDate160(m[2]);
       if (d1 && d2 && !seenRange.has(`${d1}|${d2}`)) {
         seenRange.add(`${d1}|${d2}`);
@@ -488,16 +688,17 @@ function collectAllCandidates190(cleanText, existingInvoices = []) {
       dates.push({ value: iso, label: fmt(iso), context: line.slice(0, 95), preferred });
     }
 
-    // 3. Monetary amounts
-    for (const m of line.matchAll(/(-?\b\d{1,3}(?:[\s\u00a0]\d{3})*,\d{2})\b/g)) {
-      const val = num160(m[1]);
+    // 3. Monetary amounts (both with haléře AND whole crowns like "4 500 Kč", "4 500,-", or on financial lines)
+    const isFinLine = /celkem|úhrad|cena|záloh|platb|přeplat|nedoplat|doplat|dph|částk|kč|czk/i.test(line);
+    const lineNoDates = line.replace(/\b\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}\b/g, ' ');
+    for (const m of lineNoDates.matchAll(/(-?\b\d{1,3}(?:[\s\u00a0\u202f]\d{3})*(?:[,.]\d{1,2}|[,.]\s*[-–—])|-?\b\d+(?:[,.]\d{1,2}|[,.]\s*[-–—])|-?\b\d{1,3}(?:[\s\u00a0\u202f]\d{3})*(?:\s*(?:Kč|CZK))?)\b/ig)) {
+      const val = parseAmountToken190(m[1], isFinLine);
       if (val === '' || Number(val) === 0) continue;
       const key = `${val}|${line.slice(0, 35)}`;
       if (seenAmt.has(key)) continue;
       seenAmt.add(key);
-      const preferred = /celkem|úhrad|cena|záloh|platb|přeplat|nedoplat|dph/i.test(line);
       const formatted = Number(val).toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Kč';
-      amounts.push({ value: val, label: formatted, context: line.slice(0, 95), preferred });
+      amounts.push({ value: val, label: formatted, context: line.slice(0, 95), preferred: isFinLine });
     }
 
     // 4. Document / Invoice numbers & codes
@@ -509,20 +710,24 @@ function collectAllCandidates190(cleanText, existingInvoices = []) {
       codes.push({ value: code, label: code, context: line.slice(0, 95), preferred });
     }
 
-    // 5. Quantities with units
-    for (const m of line.matchAll(/(\d{1,3}(?:[\s\u00a0]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|ks|měsíců)\b/ig)) {
+    // 5. Quantities with units (parenthetical durations like "(12 měsíců)" are filtered out)
+    const lineNoDurations = stripParentheticalDurations190(line);
+    for (const m of lineNoDurations.matchAll(/(\d{1,3}(?:[\s\u00a0\u202f]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|MJ|l|litrů|ks)\b/ig)) {
       const val = num160(m[1]);
-      const unit = m[2].replace('m3', 'm³');
+      const unit = m[2].replace(/^m3$/i, 'm³');
       if (!val) continue;
       const key = `${val}|${unit}`;
       if (seenQty.has(key)) continue;
       seenQty.add(key);
-      quantities.push({ value: val, unit, label: `${formatLocaleNumber154(val)} ${unit}`, context: line.slice(0, 95), preferred: true });
+      const preferred = /^(?:m³|kWh|MWh|GJ|MJ)$/i.test(unit);
+      quantities.push({ value: val, unit, label: `${formatLocaleNumber154(val)} ${unit}`, context: line.slice(0, 95), preferred });
     }
 
-    // 6. Supplier candidates
-    if (/(?:s\.r\.o\.|a\.s\.|spol\.\s*s\s*r\.o\.|v\.o\.s\.|družstvo|město|obec)/i.test(line) && line.length <= 90) {
-      const cleanSup = line.replace(/^(?:Dodavatel|Obchodník)\s*[:\-]?\s*/i, '').trim();
+    // 6. Supplier candidates (broader legal forms & municipalities; skips Odběratel lines)
+    if (!/^(?:Odběratel|Příjemce|Konečný\s+příjemce)\b/i.test(line) &&
+        /(?:s\.r\.o\.|a\.s\.|spol\.\s*s\s*r\.o\.|v\.o\.s\.|k\.s\.|p\.o\.|s\.p\.|z\.s\.|z\.ú\.|o\.p\.s\.|družstvo|společenství\s+vlastníků|město|obec|městská\s+část)/i.test(line) &&
+        line.length <= 95) {
+      const cleanSup = cleanSupplierCandidate190(line);
       if (cleanSup && !seenSup.has(cleanSup.toLowerCase())) {
         seenSup.add(cleanSup.toLowerCase());
         suppliers.push({ value: cleanSup, label: cleanSup, context: 'Nalezeno v textu dokladu', preferred: true });
@@ -536,7 +741,7 @@ function collectAllCandidates190(cleanText, existingInvoices = []) {
     ranges,
     amounts: sortPref(amounts),
     codes: sortPref(codes),
-    quantities,
+    quantities: sortPref(quantities),
     suppliers: sortPref(suppliers),
     lines
   };
@@ -854,12 +1059,14 @@ document.addEventListener('click', e => {
       const m = line.match(/\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}/);
       extracted = m ? normDate160(m[0]) : '';
     } else if (['totalCost', 'supplierAdvances', 'supplierBalance', 'allocationAmount'].includes(f)) {
-      const m = line.match(/-?\d{1,3}(?:[\s\u00a0]\d{3})*,\d{2}/);
-      extracted = m ? num160(m[0]) : '';
+      const lineNoDates = line.replace(/\b\d{1,2}\s*[.\/-]\s*\d{1,2}\s*[.\/-]\s*\d{4}\b/g, ' ');
+      const m = lineNoDates.match(/-?\d{1,3}(?:[\s\u00a0\u202f]\d{3})*(?:[,.]\d{1,2}|[,.]\s*[-–—])?|-?\d+(?:[,.]\d{1,2}|[,.]\s*[-–—])?/);
+      extracted = m ? parseAmountToken190(m[0], true) : '';
     } else if (f === 'consumption') {
-      const m = line.match(/(\d{1,3}(?:[\s\u00a0]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|ks|měsíců)?/i);
+      const cleanLine = stripParentheticalDurations190(line);
+      const m = cleanLine.match(/(\d{1,3}(?:[\s\u00a0\u202f]\d{3})*(?:[,.]\d+)?)\s*(m³|m3|kWh|MWh|GJ|MJ|l|litrů|ks)?/i);
       extracted = m ? num160(m[1]) : '';
-      unit = m?.[2] ? m[2].replace('m3', 'm³') : '';
+      unit = m?.[2] ? m[2].replace(/^m3$/i, 'm³') : '';
     } else if (f === 'invoiceNumber') {
       const tokens = line.match(/[A-Z0-9][A-Z0-9\/-]{4,}/ig) || [];
       extracted = tokens.map(invoiceNo1811).find(Boolean) || line.trim();
