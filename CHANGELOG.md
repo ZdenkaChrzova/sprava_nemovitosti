@@ -1,3 +1,8 @@
+## v1.11.36
+- Rozpis služeb nájmu uvádí období konkrétní faktury po krácení.
+- Podklad přebírá ověřené dílčí segmenty osobodnů, plochy a dní.
+- Výpočty a částky beze změny.
+
 ## v1.11.35
 - Varování u nájmu označuje konkrétní vyúčtovací období.
 - Příznak kontroly se ruší pouze u úspěšně aktualizovaného vyúčtování nájmu.

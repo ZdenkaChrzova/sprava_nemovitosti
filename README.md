@@ -25,3 +25,6 @@ Před aktualizací exportujte JSON. Nasazujte přes v1.11.32.
 
 ## v1.11.35
 Před nasazením exportujte úplnou zálohu. Ověřte přepočet 2026 a nedotčené 2025.
+
+## v1.11.36
+Po záloze JSON znovu vytvořte vyúčtování nájmů ze zdrojového výpočtu, aby se aktualizovaly popisky podkladů.
