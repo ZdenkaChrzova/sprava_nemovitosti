@@ -401,3 +401,13 @@ body:not(.dark) #overview .tile-section-head:has(#toggleUpcoming182) h2{color:#f
 
 /* v1.11.27: logo in header */
 header{align-items:center;gap:10px}header .header-logo1127{display:block;flex:0 0 40px;width:40px;height:40px;object-fit:contain;border-radius:10px}header>div{min-width:0}header h1{line-height:1.25}@media(max-width:380px){header .header-logo1127{width:34px;height:34px;flex-basis:34px}header{gap:7px}header h1{font-size:18px}}
+
+/* v1.11.28: rule validity dates stay together, no changes to field names */
+.rule-dates1128{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;min-width:0}
+.rule-dates1128>.field{min-width:0;grid-column:auto!important}
+.rule-dates1128 .date-shell154{min-width:0;grid-template-columns:minmax(0,1fr) 42px}
+.rule-dates1128 .date-button154{width:42px}
+@media(max-width:430px){.rule-dates1128{gap:7px}.rule-dates1128>.field label{font-size:12px}.rule-dates1128 .date-shell154{grid-template-columns:minmax(0,1fr) 34px}.rule-dates1128 .date-button154{width:34px}.rule-dates1128 input{min-width:0;padding-left:5px;padding-right:4px;font-size:12px}}
+/* High contrast warning inside dark lease card, independent of global light/dark theme. */
+#leaseCard .review-warning1122{display:block;margin-top:12px;padding:13px 15px;background:#fff1c2!important;color:#583600!important;border:2px solid #bd7700!important;border-radius:10px;font-weight:800;line-height:1.5;opacity:1!important;text-shadow:none!important}
+body.dark #leaseCard .review-warning1122{background:#50360c!important;color:#fff1bc!important;border-color:#f6c85d!important}

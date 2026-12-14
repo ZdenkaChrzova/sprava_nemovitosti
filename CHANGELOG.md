@@ -1,3 +1,9 @@
+## v1.11.28
+- Formulář pravidla: Metoda a Podklad vedle sebe, Platnost od/do v jednom řádku.
+- Čitelné upozornění na kontrolu vyúčtování ve světlém i tmavém režimu.
+- Upozornění se aktualizuje ihned po uložení, importu nebo odebrání osoby pro rozúčtování.
+- Výpočtové jádro, databázové schéma a uložené částky beze změny.
+
 ## v1.11.27
 - Bílý zaoblený rámeček ikon a malé logo před názvem v horní liště.
 - Aktualizované odkazy na ikony a cache.
