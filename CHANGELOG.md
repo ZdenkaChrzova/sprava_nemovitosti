@@ -1,3 +1,8 @@
+### v1.11.30
+- Přenesen nový model vytěžování faktur z testovací větve.
+- Zachováno pořadí polí formuláře a možnost ručního výběru z dokladu.
+- Výpočty vyúčtování, nájmy a uložená data beze změny.
+
 ## v1.11.29
 - Automatické vytvoření měsíčního předpisu pouze tehdy, pokud aktuální měsíc spadá do období nájmu.
 - Budoucí nájem nezakládá předpis za předchozí měsíc; ukončený nájem se nemění.

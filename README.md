@@ -11,3 +11,5 @@ Aktualizace v1.11.27: nahrajte kompletní obsah ZIP včetně složky icons a man
 Aktualizace v1.11.28: nahrajte všechny soubory včetně icons a manifest.webmanifest. Před aktualizací zálohujte data JSON.
 
 Aktualizace v1.11.29: nahrajte celý obsah ZIP včetně složky icons. Chybně vytvořené starší předpisy je nutné individuálně zkontrolovat; aktualizace je nemaže. Před aktualizací zálohujte JSON.
+
+Aktualizace v1.11.30: nahrajte soubory z aktualizačního ZIPu přes stávající instalaci. Ostatní soubory včetně styles.css, manifest.webmanifest, pdf-lib.min.js a icons ponechte beze změny. Před nasazením exportujte JSON zálohu.
